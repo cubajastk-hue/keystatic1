@@ -6,6 +6,6 @@ import vercel from '@astrojs/vercel';
 
 export default defineConfig({
   integrations: [react(), markdoc(), keystatic()],
-  output: 'static',
+  output: 'server',
   adapter: vercel(),
 });
