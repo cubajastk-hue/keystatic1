@@ -1,0 +1,25 @@
+{
+  "engines": { "node": "22.x" },
+  "name": "keystatic1",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdoc": "^1.0.1",
+    "@astrojs/react": "^5.0.0",
+    "@astrojs/vercel": "^10.0.8",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "@markdoc/markdoc": "^0.7.0",
+    "astro": "^6.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3"
+  }
+}

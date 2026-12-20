@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+const posts = await getCollection('posts');
+---
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>keystatic1</title>
+  </head>
+  <body>
+    <main>
+      <h1>keystatic1</h1>
+      <ul>
+        {posts.map((post) => (
+          <li><a href={`/posts/${post.id}`}>{post.data.title}</a></li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>
