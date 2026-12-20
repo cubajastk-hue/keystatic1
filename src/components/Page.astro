@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Work from './Work.astro';
+import References from './References.astro';
+import Pricing from './Pricing.astro';
+import Faq from './Faq.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  site: any;
+  lang: Lang;
+}
+const { site, lang } = Astro.props;
+const t = ui[lang];
+
+const has = (list: unknown[] | undefined) => Array.isArray(list) && list.length > 0;
+const showWork = has(site.work.items);
+const showReferences = has(site.references.items);
+const showPricing = has(site.pricing.plans);
+const showFaq = has(site.faq.items);
+
+const links = [
+  { href: '#work', label: t.nav.work, show: showWork },
+  { href: '#references', label: t.nav.references, show: showReferences },
+  { href: '#pricing', label: t.nav.pricing, show: showPricing },
+  { href: '#faq', label: t.nav.faq, show: showFaq },
+  { href: '#contact', label: t.nav.contact, show: true },
+].filter((link) => link.show);
+---
+<Base title={site.meta.title} description={site.meta.description} lang={t.lang} skip={t.skip}>
+  <Header brand={site.brand} links={links} lang={lang} mainNav={t.mainNav} languageNav={t.languageNav} />
+  <main id="main">
+    <Hero hero={site.hero} ui={t} />
+    {showWork && <Work work={site.work} ui={t} />}
+    {showReferences && <References references={site.references} ui={t} />}
+    {showPricing && <Pricing pricing={site.pricing} />}
+    {showFaq && <Faq faq={site.faq} />}
+    <Contact contact={site.contact} />
+  </main>
+  <Footer brand={site.brand} />
+</Base>

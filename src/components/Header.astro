@@ -1,19 +1,42 @@
 ---
+import { languages, type Lang } from '../i18n/ui';
+
 interface Props {
   brand: string;
   links: { href: string; label: string }[];
+  lang: Lang;
+  mainNav: string;
+  languageNav: string;
 }
-const { brand, links } = Astro.props;
+const { brand, links, lang, mainNav, languageNav } = Astro.props;
+const home = languages.find((item) => item.code === lang)?.href ?? '/';
 ---
 <header class="site-header">
   <div class="wrap site-header__bar">
-    <a class="brand" href="/">{brand}</a>
-    <nav aria-label="Main">
-      <ul class="nav">
-        {links.map((link) => (
-          <li><a href={link.href}>{link.label}</a></li>
-        ))}
-      </ul>
-    </nav>
+    <a class="brand" href={home}>{brand}</a>
+    <div class="site-header__right">
+      <nav aria-label={mainNav}>
+        <ul class="nav">
+          {links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label={languageNav}>
+        <ul class="lang">
+          {languages.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                lang={item.code}
+                hreflang={item.code}
+                aria-label={item.name}
+                aria-current={item.code === lang ? 'true' : undefined}
+              >{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   </div>
 </header>

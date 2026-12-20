@@ -1,5 +1,5 @@
 ---
-const { hero } = Astro.props;
+const { hero, ui } = Astro.props;
 const lines: string[] = String(hero.headline ?? '')
   .split('\n')
   .map((line: string) => line.trim())
@@ -21,7 +21,7 @@ const facts: { value: string; label: string }[] = hero.facts ?? [];
       <div class="frame">
         {hero.image
           ? <img class="frame__img" src={hero.image} alt={hero.imageAlt ?? ''} />
-          : <div class="ph" role="img" aria-label="Image placeholder"></div>}
+          : <div class="ph" role="img" aria-label={ui.placeholder}></div>}
       </div>
     </div>
   </div>

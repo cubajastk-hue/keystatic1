@@ -137,6 +137,32 @@ a {
 .nav a { display: inline-block; padding: 10px 0; font-weight: 600; text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
 
+.site-header__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+}
+
+.lang {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--line) solid var(--white);
+}
+.lang li + li { border-left: var(--line) solid var(--white); }
+.lang a {
+  display: block;
+  min-width: 48px;
+  padding: 8px 12px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.lang a:hover { text-decoration: underline; }
+.lang a[aria-current="true"] { background: var(--white); color: var(--black); }
+
 /* ---------- Hero ---------- */
 
 .section--hero {

@@ -11,7 +11,7 @@ interface Item {
   offsetY?: number | null;
 }
 
-const { work } = Astro.props;
+const { work, ui } = Astro.props;
 
 const limit = (value: number | null | undefined, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -35,12 +35,12 @@ const rows = (work.items as Item[]).map((item) => ({
             <div class="work__media">
               {item.image
                 ? <img class="work__img" src={item.image} alt={item.imageAlt ?? ''} loading="lazy" decoding="async" />
-                : <div class="ph" role="img" aria-label="Image placeholder"></div>}
+                : <div class="ph" role="img" aria-label={ui.placeholder}></div>}
             </div>
             <figcaption class="work__caption">
               <strong class="work__title">{item.title}</strong>
               {item.description && <span class="work__text">{item.description}</span>}
-              {item.url && <a href={item.url} rel="noopener">Visit the website</a>}
+              {item.url && <a href={item.url} rel="noopener">{ui.visit}</a>}
             </figcaption>
           </figure>
         </div>

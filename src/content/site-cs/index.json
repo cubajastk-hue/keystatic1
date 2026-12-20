@@ -1,0 +1,118 @@
+{
+  "brand": "Umber Studio",
+  "meta": {
+    "title": "Umber Studio – tvorba webů",
+    "description": "Weby pro malé firmy, které si upravíte sami. Rychlé stránky, jednoduchý editor a přímý kontakt s vývojářem."
+  },
+  "hero": {
+    "headline": "Web,\nkterý si upravíte\nsami.",
+    "intro": "Dělám rychlé weby pro malé firmy a hlídám, aby se daly snadno měnit. Texty, fotky a ceny upravíte v jednoduchém editoru, bez programátora.",
+    "buttonLabel": "Chci nabídku",
+    "imageAlt": "",
+    "facts": [
+      { "value": "3 roky", "label": "tvorby webů" },
+      { "value": "Vlastní editor", "label": "texty, fotky a ceny změníte sami" },
+      { "value": "Jeden vývojář", "label": "domlouváte se s tím, kdo web staví" }
+    ]
+  },
+  "work": {
+    "title": "Vybrané práce",
+    "intro": "Pár posledních webů. Otevřete si je naživo.",
+    "items": [
+      {
+        "title": "Ukázkový projekt jedna",
+        "description": "Nahraďte krátkým popisem projektu a toho, co jste na něm udělali.",
+        "url": "",
+        "imageAlt": "",
+        "align": "left",
+        "width": 560,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      {
+        "title": "Ukázkový projekt dvě",
+        "description": "Nahraďte krátkým popisem projektu a toho, co jste na něm udělali.",
+        "url": "",
+        "imageAlt": "",
+        "align": "right",
+        "width": 420,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      {
+        "title": "Ukázkový projekt tři",
+        "description": "Nahraďte krátkým popisem projektu a toho, co jste na něm udělali.",
+        "url": "",
+        "imageAlt": "",
+        "align": "center",
+        "width": 680,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    ]
+  },
+  "references": {
+    "title": "Co říkají klienti",
+    "items": [
+      {
+        "quote": "Ukázková reference. Nahraďte ji skutečným citátem od klienta.",
+        "name": "Jméno klienta",
+        "role": "Firma"
+      },
+      {
+        "quote": "Ukázková reference. Nahraďte ji skutečným citátem od klienta.",
+        "name": "Jméno klienta",
+        "role": "Firma"
+      }
+    ]
+  },
+  "pricing": {
+    "title": "Ceník",
+    "note": "Ukázkové ceny. Upravte je v administraci. Konečná cena závisí na tom, co potřebujete.",
+    "plans": [
+      {
+        "name": "Jednostránkový web",
+        "text": "Jedna stránka s vašimi texty, kontakty a editorem, ve kterém si ji upravíte sami.",
+        "price": "od 12 000 Kč"
+      },
+      {
+        "name": "Vícestránkový web",
+        "text": "Několik stránek, galerie fotek, kontaktní sekce a úpravy každé části.",
+        "price": "od 25 000 Kč"
+      },
+      {
+        "name": "Projekt na míru",
+        "text": "Něco většího nebo specifického. Napište, co potřebujete, a pošlu nabídku.",
+        "price": "Na dotaz"
+      }
+    ]
+  },
+  "faq": {
+    "title": "Časté dotazy",
+    "items": [
+      {
+        "question": "Můžu si web upravovat sám?",
+        "answer": "Ano. Přihlásíte se do jednoduchého editoru, změníte texty, ceny a fotky a uložíte. Změna se na webu objeví za krátkou chvíli."
+      },
+      {
+        "question": "Musím umět programovat?",
+        "answer": "Ne. Editor funguje jako formulář: vyplníte pole a stisknete uložit."
+      },
+      {
+        "question": "Jak dlouho trvá výroba webu?",
+        "answer": "Záleží na velikosti webu a na tom, jak rychle dorazí texty a fotky. Odhad dostanete spolu s nabídkou."
+      },
+      {
+        "question": "Co vám mám poslat?",
+        "answer": "Texty, fotky a logo, pokud je máte. Když něco chybí, můžeme začít se zástupnými ukázkami a později je nahradit."
+      }
+    ]
+  },
+  "contact": {
+    "title": "Napište mi o svém webu",
+    "text": "Napište pár řádků o své firmě a o tom, co má web dělat. Odpovím otázkami a odhadem ceny.",
+    "email": "hello@example.com",
+    "phone": "+420 000 000 000",
+    "buttonLabel": "Napsat e-mail"
+  }
+}

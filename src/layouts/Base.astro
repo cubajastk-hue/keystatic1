@@ -4,11 +4,13 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  lang: string;
+  skip: string;
 }
-const { title, description } = Astro.props;
+const { title, description, lang, skip } = Astro.props;
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +20,7 @@ const { title, description } = Astro.props;
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{skip}</a>
     <slot />
   </body>
 </html>
