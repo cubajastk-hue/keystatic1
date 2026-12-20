@@ -1,0 +1,15 @@
+---
+const { contact } = Astro.props;
+const phoneHref = contact.phone ? `tel:${String(contact.phone).replace(/[^\d+]/g, '')}` : '';
+---
+<section id="contact" class="section section--black section--contact" aria-labelledby="contact-title">
+  <div class="wrap contact">
+    <h2 id="contact-title" class="contact__title">{contact.title}</h2>
+    <div class="contact__body">
+      <p class="contact__text">{contact.text}</p>
+      <p class="contact__line"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+      {contact.phone && <p class="contact__line"><a href={phoneHref}>{contact.phone}</a></p>}
+      <a class="btn" href={`mailto:${contact.email}`}>{contact.buttonLabel}</a>
+    </div>
+  </div>
+</section>

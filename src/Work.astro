@@ -1,0 +1,50 @@
+---
+interface Item {
+  title: string;
+  description?: string;
+  url?: string;
+  image?: string | null;
+  imageAlt?: string;
+  align?: 'left' | 'center' | 'right';
+  width?: number | null;
+  offsetX?: number | null;
+  offsetY?: number | null;
+}
+
+const { work } = Astro.props;
+
+const limit = (value: number | null | undefined, min: number, max: number, fallback: number) =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
+const rows = (work.items as Item[]).map((item) => ({
+  ...item,
+  align: item.align ?? 'center',
+  style: `--w:${limit(item.width, 160, 1200, 520)}px;--x:${limit(item.offsetX, -600, 600, 0)}px;--y:${limit(item.offsetY, -300, 300, 0)}px`,
+}));
+---
+<section id="work" class="section section--light section--work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="work-title" class="section-title">{work.title}</h2>
+      {work.intro && <p class="section-intro">{work.intro}</p>}
+    </div>
+    <div class="work">
+      {rows.map((item) => (
+        <div class="work__row" data-align={item.align}>
+          <figure class="work__item" style={item.style}>
+            <div class="work__media">
+              {item.image
+                ? <img class="work__img" src={item.image} alt={item.imageAlt ?? ''} loading="lazy" decoding="async" />
+                : <div class="ph" role="img" aria-label="Image placeholder"></div>}
+            </div>
+            <figcaption class="work__caption">
+              <strong class="work__title">{item.title}</strong>
+              {item.description && <span class="work__text">{item.description}</span>}
+              {item.url && <a href={item.url} rel="noopener">Visit the website</a>}
+            </figcaption>
+          </figure>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

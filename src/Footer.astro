@@ -1,0 +1,9 @@
+---
+const { brand } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© {year} {brand}</p>
+  </div>
+</footer>

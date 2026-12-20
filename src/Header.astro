@@ -1,0 +1,19 @@
+---
+interface Props {
+  brand: string;
+  links: { href: string; label: string }[];
+}
+const { brand, links } = Astro.props;
+---
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="brand" href="/">{brand}</a>
+    <nav aria-label="Main">
+      <ul class="nav">
+        {links.map((link) => (
+          <li><a href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

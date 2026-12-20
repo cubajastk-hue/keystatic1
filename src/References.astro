@@ -1,0 +1,20 @@
+---
+const { references } = Astro.props;
+---
+<section id="references" class="section section--black" aria-labelledby="references-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="references-title" class="section-title">{references.title}</h2>
+    </div>
+    <div class="quotes">
+      {references.items.map((item: { quote: string; name: string; role?: string }) => (
+        <blockquote class="quote">
+          <p>“{item.quote}”</p>
+          <footer>
+            <strong>{item.name}</strong>{item.role ? `, ${item.role}` : ''}
+          </footer>
+        </blockquote>
+      ))}
+    </div>
+  </div>
+</section>

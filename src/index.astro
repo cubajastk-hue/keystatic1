@@ -1,0 +1,40 @@
+---
+export const prerender = true;
+
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import References from '../components/References.astro';
+import Pricing from '../components/Pricing.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import site from '../content/site/index.json';
+
+const has = (list: unknown[] | undefined) => Array.isArray(list) && list.length > 0;
+const showWork = has(site.work.items);
+const showReferences = has(site.references.items);
+const showPricing = has(site.pricing.plans);
+const showFaq = has(site.faq.items);
+
+const links = [
+  { href: '#work', label: 'Work', show: showWork },
+  { href: '#references', label: 'References', show: showReferences },
+  { href: '#pricing', label: 'Pricing', show: showPricing },
+  { href: '#faq', label: 'FAQ', show: showFaq },
+  { href: '#contact', label: 'Contact', show: true },
+].filter((link) => link.show);
+---
+<Base title={site.meta.title} description={site.meta.description}>
+  <Header brand={site.brand} links={links} />
+  <main id="main">
+    <Hero hero={site.hero} />
+    {showWork && <Work work={site.work} />}
+    {showReferences && <References references={site.references} />}
+    {showPricing && <Pricing pricing={site.pricing} />}
+    {showFaq && <Faq faq={site.faq} />}
+    <Contact contact={site.contact} />
+  </main>
+  <Footer brand={site.brand} />
+</Base>

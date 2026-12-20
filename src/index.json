@@ -1,0 +1,118 @@
+{
+  "brand": "Umber Studio",
+  "meta": {
+    "title": "Umber Studio – web developer",
+    "description": "Websites for small businesses that you can edit yourself. Fast pages, a simple editor and direct contact with the developer."
+  },
+  "hero": {
+    "headline": "Websites\nyou can edit\nyourself.",
+    "intro": "I build fast websites for small businesses and keep them easy to change. You update texts, photos and prices in a simple editor, with no developer needed.",
+    "buttonLabel": "Ask for a quote",
+    "imageAlt": "",
+    "facts": [
+      { "value": "3 years", "label": "of building websites" },
+      { "value": "Your own editor", "label": "change texts, photos and prices yourself" },
+      { "value": "One developer", "label": "you talk to the person who builds it" }
+    ]
+  },
+  "work": {
+    "title": "Selected work",
+    "intro": "A few recent websites. Open one to see it live.",
+    "items": [
+      {
+        "title": "Sample project one",
+        "description": "Replace this with a short description of the project and what you did on it.",
+        "url": "",
+        "imageAlt": "",
+        "align": "left",
+        "width": 560,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      {
+        "title": "Sample project two",
+        "description": "Replace this with a short description of the project and what you did on it.",
+        "url": "",
+        "imageAlt": "",
+        "align": "right",
+        "width": 420,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      {
+        "title": "Sample project three",
+        "description": "Replace this with a short description of the project and what you did on it.",
+        "url": "",
+        "imageAlt": "",
+        "align": "center",
+        "width": 680,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    ]
+  },
+  "references": {
+    "title": "What clients say",
+    "items": [
+      {
+        "quote": "Sample reference. Replace it with a real quote from a client.",
+        "name": "Client name",
+        "role": "Company"
+      },
+      {
+        "quote": "Sample reference. Replace it with a real quote from a client.",
+        "name": "Client name",
+        "role": "Company"
+      }
+    ]
+  },
+  "pricing": {
+    "title": "Pricing",
+    "note": "Sample prices. Edit them in the admin. The final price depends on what you need.",
+    "plans": [
+      {
+        "name": "One-page website",
+        "text": "A single scrolling page with your texts, contact details and an editor you can use yourself.",
+        "price": "from 12 000 CZK"
+      },
+      {
+        "name": "Multi-page website",
+        "text": "Several pages, a photo gallery, a contact section and editing for every part of it.",
+        "price": "from 25 000 CZK"
+      },
+      {
+        "name": "Custom project",
+        "text": "Something larger or more specific. Tell me what you need and I will send a quote.",
+        "price": "On request"
+      }
+    ]
+  },
+  "faq": {
+    "title": "Common questions",
+    "items": [
+      {
+        "question": "Can I edit the website myself?",
+        "answer": "Yes. You log in to a simple editor, change texts, prices and photos, and save. The change appears on the website after a short while."
+      },
+      {
+        "question": "Do I need to know how to code?",
+        "answer": "No. The editor works like a form: you fill in the fields and press save."
+      },
+      {
+        "question": "How long does a website take?",
+        "answer": "It depends on the size of the site and on how quickly the texts and photos arrive. You get an estimate together with the quote."
+      },
+      {
+        "question": "What do I need to send you?",
+        "answer": "Your texts, photos and logo, if you have them. If something is missing, we can start with placeholders and replace them later."
+      }
+    ]
+  },
+  "contact": {
+    "title": "Tell me about your website",
+    "text": "Write a few lines about your business and what the website should do. I will reply with questions and a price estimate.",
+    "email": "hello@example.com",
+    "phone": "+420 000 000 000",
+    "buttonLabel": "Write an email"
+  }
+}

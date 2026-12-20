@@ -1,0 +1,20 @@
+---
+const { pricing } = Astro.props;
+---
+<section id="pricing" class="section section--light" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="pricing-title" class="section-title">{pricing.title}</h2>
+    </div>
+    <ul class="plans">
+      {pricing.plans.map((plan: { name: string; text?: string; price: string }) => (
+        <li class="plan">
+          <h3 class="plan__name">{plan.name}</h3>
+          <p class="plan__text">{plan.text}</p>
+          <p class="plan__price">{plan.price}</p>
+        </li>
+      ))}
+    </ul>
+    {pricing.note && <p class="pricing-note">{pricing.note}</p>}
+  </div>
+</section>
