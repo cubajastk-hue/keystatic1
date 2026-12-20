@@ -8,9 +8,4 @@ export default defineConfig({
   integrations: [react(), markdoc(), keystatic()],
   output: 'server',
   adapter: vercel(),
-  vite: {
-    ssr: {
-      noExternal: ['@keystatic/astro', '@keystatic/core'],
-    },
-  },
 });
