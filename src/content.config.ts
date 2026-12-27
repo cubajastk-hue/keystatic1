@@ -1,9 +1,3 @@
-import { defineCollection, z } from 'astro:content';
-import { glob } from 'astro/loaders';
-
-const posts = defineCollection({
-  loader: glob({ pattern: '**/*.mdoc', base: './src/content/posts' }),
-  schema: z.object({ title: z.string() }),
-});
-
-export const collections = { posts };
+// Žádné kolekce Astro. Obsah webu se čte přímo ze souborů
+// src/content/site/index.json a src/content/site-cs/index.json.
+export const collections = {};
