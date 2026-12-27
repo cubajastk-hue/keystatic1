@@ -10,7 +10,7 @@ const { faq } = Astro.props;
       {faq.items.map((item: { question: string; answer: string }) => (
         <details>
           <summary>{item.question}</summary>
-          <p>{item.answer}</p>
+          <div class="faq__answer rich" set:html={item.answerHtml}></div>
         </details>
       ))}
     </div>

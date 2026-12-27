@@ -10,11 +10,11 @@ const { pricing } = Astro.props;
       {pricing.plans.map((plan: { name: string; text?: string; price: string }) => (
         <li class="plan">
           <h3 class="plan__name">{plan.name}</h3>
-          <p class="plan__text">{plan.text}</p>
+          <div class="plan__text rich" set:html={plan.textHtml}></div>
           <p class="plan__price">{plan.price}</p>
         </li>
       ))}
     </ul>
-    {pricing.note && <p class="pricing-note">{pricing.note}</p>}
+    {pricing.noteHtml && <div class="pricing-note rich" set:html={pricing.noteHtml}></div>}
   </div>
 </section>

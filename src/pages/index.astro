@@ -2,6 +2,8 @@
 export const prerender = true;
 
 import Page from '../components/Page.astro';
-import site from '../content/site/index.json';
+import { loadSite } from '../lib/site';
+
+const site = await loadSite('en');
 ---
 <Page site={site} lang="en" />

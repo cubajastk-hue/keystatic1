@@ -14,7 +14,7 @@ const facts: { value: string; label: string }[] = hero.facts ?? [];
           <span class="hero__line"><span style={`--i:${i}`}>{line}</span></span>
         ))}
       </h1>
-      <p class="hero__intro">{hero.intro}</p>
+      <div class="hero__intro rich" set:html={hero.introHtml}></div>
       <a class="btn" href="#contact">{hero.buttonLabel}</a>
     </div>
     <div class="hero__media">

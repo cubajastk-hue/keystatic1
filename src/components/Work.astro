@@ -26,7 +26,7 @@ const rows = (work.items as Item[]).map((item) => ({
   <div class="wrap">
     <div class="section-head">
       <h2 id="work-title" class="section-title">{work.title}</h2>
-      {work.intro && <p class="section-intro">{work.intro}</p>}
+      {work.introHtml && <div class="section-intro rich" set:html={work.introHtml}></div>}
     </div>
     <div class="work">
       {rows.map((item) => (
@@ -39,7 +39,7 @@ const rows = (work.items as Item[]).map((item) => ({
             </div>
             <figcaption class="work__caption">
               <strong class="work__title">{item.title}</strong>
-              {item.description && <span class="work__text">{item.description}</span>}
+              {item.descriptionHtml && <div class="work__text rich" set:html={item.descriptionHtml}></div>}
               {item.url && <a href={item.url} rel="noopener">{ui.visit}</a>}
             </figcaption>
           </figure>

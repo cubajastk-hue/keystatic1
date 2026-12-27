@@ -1,4 +1,8 @@
-import { config, fields, collection, singleton } from '@keystatic/core';
+import { config, fields, singleton } from '@keystatic/core';
+
+// Stejný editor jako dřív u příspěvků (tučné, kurzíva, seznamy, odkazy, nadpisy, tabulky).
+// Obrázky v textu jsou vypnuté, fotky se nahrávají v polích „Fotka".
+const rich = (label: string) => fields.markdoc({ label, options: { image: false } });
 
 const siteSchema = {
   brand: fields.text({ label: 'Název značky' }),
@@ -16,7 +20,7 @@ const siteSchema = {
         multiline: true,
         description: 'Každý nový řádek se zobrazí jako samostatný řádek.',
       }),
-      intro: fields.text({ label: 'Úvodní text', multiline: true }),
+      intro: rich('Úvodní text'),
       buttonLabel: fields.text({ label: 'Text tlačítka' }),
       image: fields.image({ label: 'Fotka', directory: 'public/images/hero', publicPath: '/images/hero/' }),
       imageAlt: fields.text({ label: 'Popis fotky' }),
@@ -33,11 +37,11 @@ const siteSchema = {
   work: fields.object(
     {
       title: fields.text({ label: 'Nadpis sekce' }),
-      intro: fields.text({ label: 'Krátký text', multiline: true }),
+      intro: rich('Krátký text'),
       items: fields.array(
         fields.object({
           title: fields.text({ label: 'Název projektu' }),
-          description: fields.text({ label: 'Popis', multiline: true }),
+          description: rich('Popis'),
           url: fields.url({ label: 'Odkaz na web' }),
           image: fields.image({ label: 'Fotka', directory: 'public/images/work', publicPath: '/images/work/' }),
           imageAlt: fields.text({ label: 'Popis fotky' }),
@@ -64,7 +68,7 @@ const siteSchema = {
       title: fields.text({ label: 'Nadpis sekce' }),
       items: fields.array(
         fields.object({
-          quote: fields.text({ label: 'Citát', multiline: true }),
+          quote: rich('Citát'),
           name: fields.text({ label: 'Jméno' }),
           role: fields.text({ label: 'Firma / role' }),
         }),
@@ -76,11 +80,11 @@ const siteSchema = {
   pricing: fields.object(
     {
       title: fields.text({ label: 'Nadpis sekce' }),
-      note: fields.text({ label: 'Poznámka pod ceníkem', multiline: true }),
+      note: rich('Poznámka pod ceníkem'),
       plans: fields.array(
         fields.object({
           name: fields.text({ label: 'Název balíčku' }),
-          text: fields.text({ label: 'Co obsahuje', multiline: true }),
+          text: rich('Co obsahuje'),
           price: fields.text({ label: 'Cena' }),
         }),
         { label: 'Balíčky', itemLabel: (props) => props.fields.name.value }
@@ -94,7 +98,7 @@ const siteSchema = {
       items: fields.array(
         fields.object({
           question: fields.text({ label: 'Otázka' }),
-          answer: fields.text({ label: 'Odpověď', multiline: true }),
+          answer: rich('Odpověď'),
         }),
         { label: 'Otázky', itemLabel: (props) => props.fields.question.value }
       ),
@@ -104,7 +108,7 @@ const siteSchema = {
   contact: fields.object(
     {
       title: fields.text({ label: 'Nadpis' }),
-      text: fields.text({ label: 'Text', multiline: true }),
+      text: rich('Text'),
       email: fields.text({ label: 'E-mail' }),
       phone: fields.text({ label: 'Telefon' }),
       buttonLabel: fields.text({ label: 'Text tlačítka' }),
@@ -115,18 +119,6 @@ const siteSchema = {
 
 export default config({
   storage: { kind: 'github', repo: 'cubajastk-hue/keystatic1' },
-  collections: {
-    posts: collection({
-      label: 'Příspěvky',
-      slugField: 'title',
-      path: 'src/content/posts/*',
-      format: { contentField: 'content' },
-      schema: {
-        title: fields.slug({ name: { label: 'Titulek' } }),
-        content: fields.markdoc({ label: 'Obsah' }),
-      },
-    }),
-  },
   singletons: {
     site: singleton({
       label: 'Portfolio (EN)',

@@ -1,0 +1,117 @@
+import { createReader } from '@keystatic/core/reader';
+import Markdoc from '@markdoc/markdoc';
+import keystaticConfig from '../../keystatic.config';
+import enDefaults from './defaults-en.json';
+import csDefaults from './defaults-cs.json';
+
+// Dokud nejsou všechny texty zadané v adminu (v novém editoru), web ukazuje
+// původní vzorové texty ze souborů defaults-en.json / defaults-cs.json.
+// Až texty v adminu vyplníš, přepni na false, aby se smazaný text nevracel.
+const USE_FALLBACK_TEXT = true;
+
+const reader = createReader(process.cwd(), keystaticConfig);
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const plainToHtml = (text: string) =>
+  text
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => `<p>${escapeHtml(part)}</p>`)
+    .join('');
+
+const isEmpty = (html: string) =>
+  html.replace(/<[^>]*>/g, '').trim() === '' && !/<(img|hr|table)/i.test(html);
+
+// Převede pole z editoru (Markdoc) na HTML. Zvládne i obyčejný text.
+async function richToHtml(field: unknown, fallback?: string): Promise<string> {
+  let html = '';
+  try {
+    const resolved: any = typeof field === 'function' ? await (field as () => Promise<unknown>)() : field;
+    if (typeof resolved === 'string') {
+      html = plainToHtml(resolved);
+    } else {
+      const node = resolved?.node ?? resolved;
+      if (node && Array.isArray(node.children) && node.children.length > 0) {
+        html = Markdoc.renderers
+          .html(Markdoc.transform(node))
+          .replace(/^\s*<article>/, '')
+          .replace(/<\/article>\s*$/, '');
+      }
+    }
+  } catch {
+    html = '';
+  }
+  if (isEmpty(html)) html = USE_FALLBACK_TEXT && fallback ? plainToHtml(fallback) : '';
+  return html;
+}
+
+export async function loadSite(lang: 'en' | 'cs') {
+  const defaults: any = lang === 'cs' ? csDefaults : enDefaults;
+  const singleton = lang === 'cs' ? reader.singletons.siteCs : reader.singletons.site;
+
+  let data: any = null;
+  try {
+    data = await singleton.read();
+  } catch {
+    data = null;
+  }
+  const d: any = data ?? defaults;
+
+  const workItems: any[] = d.work?.items ?? [];
+  const referenceItems: any[] = d.references?.items ?? [];
+  const plans: any[] = d.pricing?.plans ?? [];
+  const faqItems: any[] = d.faq?.items ?? [];
+
+  return {
+    ...d,
+    hero: {
+      ...d.hero,
+      introHtml: await richToHtml(d.hero?.intro, defaults.hero?.intro),
+    },
+    work: {
+      ...d.work,
+      items: await Promise.all(
+        workItems.map(async (item, i) => ({
+          ...item,
+          descriptionHtml: await richToHtml(item.description, defaults.work?.items?.[i]?.description),
+        }))
+      ),
+      introHtml: await richToHtml(d.work?.intro, defaults.work?.intro),
+    },
+    references: {
+      ...d.references,
+      items: await Promise.all(
+        referenceItems.map(async (item, i) => ({
+          ...item,
+          quoteHtml: await richToHtml(item.quote, defaults.references?.items?.[i]?.quote),
+        }))
+      ),
+    },
+    pricing: {
+      ...d.pricing,
+      noteHtml: await richToHtml(d.pricing?.note, defaults.pricing?.note),
+      plans: await Promise.all(
+        plans.map(async (plan, i) => ({
+          ...plan,
+          textHtml: await richToHtml(plan.text, defaults.pricing?.plans?.[i]?.text),
+        }))
+      ),
+    },
+    faq: {
+      ...d.faq,
+      items: await Promise.all(
+        faqItems.map(async (item, i) => ({
+          ...item,
+          answerHtml: await richToHtml(item.answer, defaults.faq?.items?.[i]?.answer),
+        }))
+      ),
+    },
+    contact: {
+      ...d.contact,
+      textHtml: await richToHtml(d.contact?.text, defaults.contact?.text),
+    },
+  };
+}

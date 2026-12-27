@@ -9,7 +9,7 @@ const { references, ui } = Astro.props;
     <div class="quotes">
       {references.items.map((item: { quote: string; name: string; role?: string }) => (
         <blockquote class="quote">
-          <p>{ui.quoteOpen}{item.quote}{ui.quoteClose}</p>
+          <div class="quote__text rich" set:html={item.quoteHtml}></div>
           <footer>
             <strong>{item.name}</strong>{item.role ? `, ${item.role}` : ''}
           </footer>
