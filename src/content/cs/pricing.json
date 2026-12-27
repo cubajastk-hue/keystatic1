@@ -1,0 +1,17 @@
+{
+  "title": "Ceník",
+  "plans": [
+    {
+      "name": "Jednostránkový web",
+      "price": "od 12 000 Kč"
+    },
+    {
+      "name": "Vícestránkový web",
+      "price": "od 25 000 Kč"
+    },
+    {
+      "name": "Projekt na míru",
+      "price": "Na dotaz"
+    }
+  ]
+}

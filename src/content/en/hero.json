@@ -1,0 +1,19 @@
+{
+  "headline": "Websites\nyou can edit\nyourself.",
+  "buttonLabel": "Ask for a quote",
+  "imageAlt": "",
+  "facts": [
+    {
+      "value": "3 years",
+      "label": "of building websites"
+    },
+    {
+      "value": "Your own editor",
+      "label": "change texts, photos and prices yourself"
+    },
+    {
+      "value": "One developer",
+      "label": "you talk to the person who builds it"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Selected work",
+  "items": [
+    {
+      "title": "Sample project one",
+      "url": "",
+      "imageAlt": "",
+      "align": "left",
+      "width": 560,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "title": "Sample project two",
+      "url": "",
+      "imageAlt": "",
+      "align": "right",
+      "width": 420,
+      "offsetX": 0,
+      "offsetY": 0
+    },
+    {
+      "title": "Sample project three",
+      "url": "",
+      "imageAlt": "",
+      "align": "center",
+      "width": 680,
+      "offsetX": 0,
+      "offsetY": 0
+    }
+  ]
+}

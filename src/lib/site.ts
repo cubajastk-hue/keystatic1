@@ -48,17 +48,31 @@ async function richToHtml(field: unknown, fallback?: string): Promise<string> {
   return html;
 }
 
+async function readSection(lang: 'en' | 'cs', name: string): Promise<any> {
+  try {
+    return await (reader.singletons as any)[`${lang}${name}`].read();
+  } catch {
+    return null;
+  }
+}
+
 export async function loadSite(lang: 'en' | 'cs') {
   const defaults: any = lang === 'cs' ? csDefaults : enDefaults;
-  const singleton = lang === 'cs' ? reader.singletons.siteCs : reader.singletons.site;
 
-  let data: any = null;
-  try {
-    data = await singleton.read();
-  } catch {
-    data = null;
-  }
-  const d: any = data ?? defaults;
+  const [settings, heroData, workData, referencesData, pricingData, faqData, contactData] = await Promise.all(
+    ['Settings', 'Hero', 'Work', 'References', 'Pricing', 'Faq', 'Contact'].map((name) => readSection(lang, name))
+  );
+
+  const d: any = {
+    brand: settings?.brand || defaults.brand,
+    meta: settings?.meta ?? defaults.meta,
+    hero: heroData ?? defaults.hero,
+    work: workData ?? defaults.work,
+    references: referencesData ?? defaults.references,
+    pricing: pricingData ?? defaults.pricing,
+    faq: faqData ?? defaults.faq,
+    contact: contactData ?? defaults.contact,
+  };
 
   const workItems: any[] = d.work?.items ?? [];
   const referenceItems: any[] = d.references?.items ?? [];

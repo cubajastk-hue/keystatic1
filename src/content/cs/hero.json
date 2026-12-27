@@ -1,0 +1,19 @@
+{
+  "headline": "Web,\nkterý si upravíte\nsami.",
+  "buttonLabel": "Chci nabídku",
+  "imageAlt": "",
+  "facts": [
+    {
+      "value": "3 roky",
+      "label": "tvorby webů"
+    },
+    {
+      "value": "Vlastní editor",
+      "label": "texty, fotky a ceny změníte sami"
+    },
+    {
+      "value": "Jeden vývojář",
+      "label": "domlouváte se s tím, kdo web staví"
+    }
+  ]
+}
