@@ -1,18 +1,18 @@
 {
   "title": "What clients say",
+  "note": "Sample texts from made-up businesses. They show how this section will look.",
   "items": [
     {
       "name": "Bakery owner",
-      "role": "Corner Bakery (sample)"
+      "role": "Corner Bakery"
     },
     {
       "name": "Shop manager",
-      "role": "Tulip & Co. (sample)"
+      "role": "Tulip & Co."
     },
     {
       "name": "Mechanic",
-      "role": "Yellow Wheel (sample)"
+      "role": "Yellow Wheel"
     }
-  ],
-  "note": "Sample texts from made-up businesses. They show how this section will look."
+  ]
 }
