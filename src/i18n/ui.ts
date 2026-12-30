@@ -18,7 +18,7 @@ export const ui = {
       headline: 'Headline',
       price: 'Price',
       hint: 'Sample businesses. Change the headline or price and watch the page.',
-      autoPrice: '$8',
+      autoPrice: '$7.50',
       firms: [
         { id: 'bakery', tab: 'Bakery', brand: 'Corner Bakery', headline: 'Fresh bread from 6 am', item: 'Sourdough loaf', price: '$6', alt: 'Hands holding a round loaf in a linen cloth' },
         { id: 'florist', tab: 'Florist', brand: 'Tulip & Co.', headline: 'Tulips are in', item: 'Mixed bouquet', price: '$24', alt: 'Person holding a bouquet of colourful tulips' },

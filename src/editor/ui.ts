@@ -1,5 +1,6 @@
 import { createElement as h, type ReactNode } from 'react';
 import type { BasicFormField } from '@keystatic/core';
+import './preview';
 
 // Vzhled a nápověda administrace. Nic z toho se neukládá do obsahu webu.
 

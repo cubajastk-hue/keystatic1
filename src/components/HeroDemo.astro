@@ -65,6 +65,10 @@ const first = firms[0];
       <input type="text" data-in="price" value={first.price} maxlength="14" autocomplete="off" />
     </label>
   </div>
+  <svg class="demo__cursor" data-cursor aria-hidden="true" viewBox="0 0 24 32" width="45" height="60">
+    <circle class="demo__click" cx="2" cy="2" r="16" />
+    <path d="M2 2v23l5.6-5.2 3.9 9 4.4-1.9-3.9-8.8H20z" />
+  </svg>
   <noscript><style>.demo__form, .demo__tabs, .demo__hint { display: none !important; }</style></noscript>
 </div>
 <p class="demo__hint">{demo.hint}</p>
@@ -108,7 +112,8 @@ const first = firms[0];
       });
     };
 
-    // Krátké předvedení: jednou samo přepíše cenu. Skončí, jakmile se návštěvník ukázky dotkne.
+    // Předvedení: myš najede na cenu, klikne, přepíše ji a cena na webu se změní.
+    // Skončí, jakmile se návštěvník ukázky dotkne.
     let touched = false;
     const stop = () => { touched = true; };
     root.addEventListener('pointerdown', stop);
@@ -123,40 +128,81 @@ const first = firms[0];
     radios.forEach((radio) => radio.addEventListener('change', show));
 
     const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const cursor = root.querySelector<SVGElement>('[data-cursor]')!;
+    const bakery = radios[0];
+    const original = bakery.dataset.price ?? '';
+    const target = root.dataset.autoprice || original;
+
+    // Špička šipky míří na zadané místo prvku (0 až 1 na šířku a výšku).
+    const point = (el: Element, x: number, y: number) => {
+      const box = el.getBoundingClientRect();
+      const home = root.getBoundingClientRect();
+      const left = box.left - home.left - root.clientLeft + box.width * x;
+      const top = box.top - home.top - root.clientTop + box.height * y;
+      cursor.style.transform = `translate(${left}px, ${top}px)`;
+    };
+
     const play = async () => {
       const field = input('price');
-      const from = field.value;
-      const to = root.dataset.autoprice || from;
-      const steps: string[] = [];
-      let same = 0;
-      while (same < from.length && from[same] === to[same]) same++;
-      const digits = from.match(/\d+/)?.[0].length ?? 0;
-      const cut = (from.match(/\d/)?.index ?? 0) + digits;
-      const tail = from.slice(cut);
-      for (let i = cut - 1; i >= same; i--) steps.push(from.slice(0, i) + tail);
-      const end = to.length - tail.length;
-      for (let i = same + 1; i <= end; i++) steps.push(to.slice(0, i) + tail);
-      field.classList.add('is-typing');
-      for (const value of steps) {
-        await wait(260);
-        if (touched) break;
-        field.value = value;
-        write('price', value);
-      }
-      field.classList.remove('is-typing');
-      if (touched && field.value !== from && field.value !== to && document.activeElement !== field) {
-        field.value = to;
-        write('price', to);
+      const price = output('price');
+      // Počká a řekne, jestli se má pokračovat.
+      const next = async (ms: number) => { await wait(ms); return !touched; };
+      const run = async () => {
+        if (field.value !== original) {
+          field.value = original;
+          bakery.dataset.price = original;
+          price.textContent = original;
+        }
+        point(root, 0.5, 0.3);
+        void cursor.getBoundingClientRect();
+        cursor.classList.add('is-on');
+        if (!(await next(500))) return;
+        point(field, 0.45, 0.5);
+        if (!(await next(1150))) return;
+        cursor.classList.add('is-down');
+        field.classList.add('is-typing', 'is-selected');
+        if (!(await next(650))) return;
+        cursor.classList.remove('is-down');
+
+        // Číslo se přepíše znak po znaku, měna zůstane na místě.
+        const [, before, number, after] = target.match(/^(\D*)(.*\d)(\D*)$/) ?? ['', '', target, ''];
+        for (let i = 1; i <= number.length; i++) {
+          field.classList.remove('is-selected');
+          field.value = before + number.slice(0, i) + after;
+          if (!(await next(330))) return;
+        }
+        point(price, 0.5, 1.05);
+        if (!(await next(800))) return;
+        write('price', target);
+        price.classList.add('is-updated');
+        await next(2400);
+      };
+      await run();
+      cursor.classList.remove('is-on', 'is-down');
+      field.classList.remove('is-typing', 'is-selected');
+      price.classList.remove('is-updated');
+      // Při přerušení nesmí v políčku zůstat nedopsaná cena.
+      if (touched && bakery.checked && field.value !== bakery.dataset.price && output('price').textContent !== field.value) {
+        field.value = bakery.dataset.price ?? original;
       }
     };
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+
+    // V náhledu v editoru by předvedení rušilo při psaní.
+    const inEditor = new URLSearchParams(location.search).has('nahled');
+    if (!inEditor && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let visible = false;
+      let busy = false;
+      // Spustí se, až je vidět políčko i cena nad ním, a znovu při návratu k ukázce.
       const seen = new IntersectionObserver(async (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        seen.disconnect();
-        await wait(1600);
-        if (!touched) play();
-      }, { threshold: 0.6 });
-      seen.observe(root);
+        visible = entries[entries.length - 1].isIntersecting;
+        if (!visible || busy || touched) return;
+        busy = true;
+        await wait(1200);
+        if (visible && !touched) await play();
+        busy = false;
+        if (touched) seen.disconnect();
+      }, { threshold: 0.9 });
+      seen.observe(root.querySelector('.demo__form')!);
     }
   }
 </script>

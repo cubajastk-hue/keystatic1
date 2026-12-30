@@ -55,11 +55,15 @@ async function readSection(lang: 'en' | 'cs', name: string): Promise<any> {
   }
 }
 
-export async function loadSite(lang: 'en' | 'cs') {
+export async function loadSite(
+  lang: 'en' | 'cs',
+  // Živý náhled v editoru sem dává vlastní čtení s neuloženým obsahem.
+  read: (name: string) => Promise<any> = (name) => readSection(lang, name)
+) {
   const defaults: any = lang === 'cs' ? csDefaults : enDefaults;
 
   const [settings, heroData, workData, referencesData, pricingData, faqData, contactData] = await Promise.all(
-    ['Settings', 'Hero', 'Work', 'References', 'Pricing', 'Faq', 'Contact'].map((name) => readSection(lang, name))
+    ['Settings', 'Hero', 'Work', 'References', 'Pricing', 'Faq', 'Contact'].map((name) => read(name))
   );
 
   const d: any = {

@@ -1,0 +1,28 @@
+---
+// Živý náhled pro editor: dostane neuložený obsah jedné sekce a vrátí celou stránku.
+// Nic neukládá. Přijímá jen JSON, takže ho nejde odeslat formulářem z cizího webu.
+export const prerender = false;
+
+import Page from '../components/Page.astro';
+import { loadSite } from '../lib/site';
+import { readWithUnsaved } from '../lib/preview';
+
+const { request } = Astro;
+if (request.method !== 'POST') return new Response(null, { status: 404 });
+if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+  return new Response(null, { status: 415 });
+}
+
+let site;
+let lang: 'cs' | 'en' = 'cs';
+try {
+  const body = await request.json();
+  lang = body.lang === 'en' ? 'en' : 'cs';
+  site = await loadSite(lang, readWithUnsaved(lang, String(body.section), body.files));
+} catch {
+  return new Response(null, { status: 400 });
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Content-Security-Policy', 'sandbox');
+---
+<Page site={site} lang={lang} />
