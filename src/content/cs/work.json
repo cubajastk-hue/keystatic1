@@ -1,35 +1,32 @@
 {
-  "title": "Vybrané práce",
+  "title": "Vybrané práce ",
   "items": [
     {
       "title": "Ukázka 1: Pekárna Na Rohu",
-      "url": "",
+      "image": "/images/cs/work/items/0/image.webp",
       "imageAlt": "Bochníky chleba v dřevěných policích pekárny",
       "align": "left",
       "width": 560,
       "offsetX": 0,
-      "offsetY": 0,
-      "image": "/images/cs/work/items/0/image.webp"
+      "offsetY": 0
     },
     {
       "title": "Ukázka 2: Květiny Tulipán",
-      "url": "",
+      "image": "/images/cs/work/items/1/image.webp",
       "imageAlt": "Kbelíky s červenými a bílými květinami ve stánku",
       "align": "right",
       "width": 420,
       "offsetX": 0,
-      "offsetY": 0,
-      "image": "/images/cs/work/items/1/image.webp"
+      "offsetY": 0
     },
     {
       "title": "Ukázka 3: Žluté kolo",
-      "url": "",
+      "image": "/images/cs/work/items/2/image.webp",
       "imageAlt": "Zadní kolo a rám modrého kola",
       "align": "center",
       "width": 680,
       "offsetX": 0,
-      "offsetY": 0,
-      "image": "/images/cs/work/items/2/image.webp"
+      "offsetY": 0
     }
   ]
 }
