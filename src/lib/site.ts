@@ -4,10 +4,9 @@ import keystaticConfig from '../../keystatic.config';
 import enDefaults from './defaults-en.json';
 import csDefaults from './defaults-cs.json';
 
-// Dokud nejsou všechny texty zadané v adminu (v novém editoru), web ukazuje
-// původní vzorové texty ze souborů defaults-en.json / defaults-cs.json.
-// Až texty v adminu vyplníš, přepni na false, aby se smazaný text nevracel.
-const USE_FALLBACK_TEXT = true;
+// Všechny texty jsou vyplněné v administraci, takže smazaný text zůstane smazaný.
+// Na true se místo prázdného textu ukáže vzorový z defaults-en.json / defaults-cs.json.
+const USE_FALLBACK_TEXT = false;
 
 const reader = createReader(process.cwd(), keystaticConfig);
 

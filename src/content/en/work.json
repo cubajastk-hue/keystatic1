@@ -2,31 +2,34 @@
   "title": "Selected work",
   "items": [
     {
-      "title": "Sample project one",
+      "title": "Sample 1: Corner Bakery",
       "url": "",
-      "imageAlt": "",
+      "imageAlt": "Loaves of bread on wooden bakery shelves",
       "align": "left",
       "width": 560,
       "offsetX": 0,
-      "offsetY": 0
+      "offsetY": 0,
+      "image": "/images/en/work/items/0/image.webp"
     },
     {
-      "title": "Sample project two",
+      "title": "Sample 2: Tulip & Co.",
       "url": "",
-      "imageAlt": "",
+      "imageAlt": "Buckets of red and white flowers at a flower stall",
       "align": "right",
       "width": 420,
       "offsetX": 0,
-      "offsetY": 0
+      "offsetY": 0,
+      "image": "/images/en/work/items/1/image.webp"
     },
     {
-      "title": "Sample project three",
+      "title": "Sample 3: Yellow Wheel",
       "url": "",
-      "imageAlt": "",
+      "imageAlt": "Rear wheel and frame of a blue bicycle",
       "align": "center",
       "width": 680,
       "offsetX": 0,
-      "offsetY": 0
+      "offsetY": 0,
+      "image": "/images/en/work/items/2/image.webp"
     }
   ]
 }

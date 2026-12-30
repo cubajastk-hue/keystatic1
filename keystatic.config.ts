@@ -1,200 +1,257 @@
 import { config, fields, singleton } from '@keystatic/core';
+import { BrandMark, group, guide } from './src/editor/ui';
 
-// Stejný editor jako dřív u příspěvků. Obrázky v textu jsou vypnuté (fotky mají vlastní pole).
+type Code = 'en' | 'cs';
+
+// Lišta u textů má jen to, co se na webu hodí: tučné, kurzíva, odkaz a seznamy.
 const rich = (label: string, description?: string) =>
-  fields.markdoc({ label, description, options: { image: false } });
+  fields.markdoc({
+    label,
+    description,
+    options: {
+      image: false,
+      heading: false,
+      strikethrough: false,
+      code: false,
+      codeBlock: false,
+      blockquote: false,
+      table: false,
+      divider: false,
+    },
+  });
 
-const settingsSchema = {
+const required = { isRequired: true } as const;
+const sectionTitle = () => fields.text({ label: 'Nadpis sekce', validation: required });
+
+// Každý jazyk má vlastní složku na fotky, aby si je čeština a angličtina nepřepisovaly.
+const photo = (code: Code, section: string, label: string, description: string) =>
+  fields.image({
+    label,
+    description,
+    directory: `public/images/${code}/${section}`,
+    publicPath: `/images/${code}/${section}/`,
+  });
+
+const photoAlt = () =>
+  fields.text({
+    label: 'Co je na fotce',
+    description: 'Jedna krátká věta pro nevidomé a pro Google. Třeba „Bochníky chleba v polici“.',
+  });
+
+const settingsSchema = (home: string) => ({
+  help: guide('Název firmy a to, jak web vypadá ve výsledcích Googlu.', home),
   brand: fields.text({
-    label: 'Název značky',
-    description: 'Zobrazuje se vlevo nahoře v záhlaví a dole v patičce.',
+    label: 'Název firmy',
+    description: 'Zobrazuje se vlevo nahoře a dole v patičce.',
+    validation: required,
   }),
   meta: fields.object(
     {
-      title: fields.text({ label: 'Titulek v záložce prohlížeče' }),
+      title: fields.text({
+        label: 'Titulek',
+        description: 'Modrý odkaz v Googlu a text na záložce prohlížeče. Ideálně do 60 znaků.',
+      }),
       description: fields.text({
-        label: 'Popis pro vyhledávače',
+        label: 'Popis',
         multiline: true,
-        description: 'Krátká věta, kterou ukazuje Google pod odkazem na web.',
+        description: 'Šedý text pod odkazem v Googlu. Jedna až dvě věty, ideálně do 155 znaků.',
       }),
     },
-    { label: 'Informace pro vyhledávače' }
+    { label: 'Google a záložka prohlížeče' }
   ),
-};
+});
 
-const heroSchema = {
+const heroSchema = (code: Code, home: string) => ({
+  help: guide('První věc, kterou návštěvník uvidí: nadpis, krátký text, tlačítko a ukázka s fotkou.', home),
   headline: fields.text({
     label: 'Velký nadpis',
     multiline: true,
-    description: 'Úplně nahoře na stránce. Každý nový řádek je samostatný řádek.',
+    description: 'Klávesou Enter určíte, kde se nadpis zalomí. Nejlépe vypadají dva až tři krátké řádky.',
+    validation: required,
   }),
-  intro: rich('Úvodní text pod nadpisem'),
-  buttonLabel: fields.text({ label: 'Text tlačítka', description: 'Tlačítko pod úvodním textem, vede ke kontaktu.' }),
-  image: fields.image({
-    label: 'Fotka v živé ukázce',
-    description: 'Fotka na šířku (3 : 2) v ukázce vedle nadpisu. Nahradí fotku první firmy. Dokud není nahraná, ukazuje se vzorová.',
-    directory: 'public/images/hero',
-    publicPath: '/images/hero/',
-  }),
-  imageAlt: fields.text({ label: 'Popis fotky (pro nevidomé)' }),
+  intro: rich('Text pod nadpisem', 'Dvě až tři věty: co děláte a pro koho.'),
+  buttonLabel: fields.text({ label: 'Text tlačítka', description: 'Tlačítko vede na kontakt.', validation: required }),
+  photoGroup: group('Fotka', 'Nahradí fotku první firmy v živé ukázce. Bez ní se ukazuje vzorová fotka.'),
+  image: photo(code, 'hero', 'Fotka v ukázce', 'Na šířku, poměr stran 3 : 2, ideálně 1200 × 800 px.'),
+  imageAlt: photoAlt(),
+  factsGroup: group('Fakta pod úvodem', 'Pruh s krátkými údaji. Nejlépe vypadají tři.'),
   facts: fields.array(
-    fields.object({
-      value: fields.text({ label: 'Tučný text' }),
-      label: fields.text({ label: 'Menší text pod ním' }),
-    }),
+    fields.object(
+      {
+        value: fields.text({ label: 'Tučně', description: 'Třeba „3 roky“.', validation: required }),
+        label: fields.text({ label: 'Menším písmem', description: 'Třeba „tvorby webů“.' }),
+      },
+      { layout: [5, 7] }
+    ),
     {
-      label: 'Fakta pod úvodem',
-      description: 'Pruh s krátkými údaji pod úvodní částí (třeba „3 roky" a popisek).',
-      itemLabel: (props) => props.fields.value.value,
+      label: 'Seznam faktů',
+      itemLabel: (props) => [props.fields.value.value, props.fields.label.value].filter(Boolean).join(' – ') || 'Nový fakt',
     }
   ),
-};
-
-const workSchema = {
-  title: fields.text({ label: 'Nadpis sekce' }),
-  intro: rich('Krátký text pod nadpisem'),
-  items: fields.array(
-    fields.object({
-      title: fields.text({ label: 'Název projektu' }),
-      description: rich('Popis projektu'),
-      url: fields.url({ label: 'Odkaz na web', description: 'Nepovinné. Zobrazí se jako odkaz pod fotkou.' }),
-      image: fields.image({ label: 'Fotka', directory: 'public/images/work', publicPath: '/images/work/' }),
-      imageAlt: fields.text({ label: 'Popis fotky (pro nevidomé)' }),
-      align: fields.select({
-        label: 'Umístění fotky',
-        options: [
-          { label: 'Vlevo', value: 'left' },
-          { label: 'Uprostřed', value: 'center' },
-          { label: 'Vpravo', value: 'right' },
-        ],
-        defaultValue: 'center',
-      }),
-      width: fields.integer({ label: 'Šířka (px)', defaultValue: 520, validation: { min: 160, max: 1200 } }),
-      offsetX: fields.integer({
-        label: 'Posun do strany (px)',
-        description: 'Mínus = doleva. Platí jen na velkých obrazovkách (od 1000 px).',
-        defaultValue: 0,
-      }),
-      offsetY: fields.integer({
-        label: 'Posun nahoru/dolů (px)',
-        description: 'Mínus = nahoru. Platí jen na velkých obrazovkách (od 1000 px).',
-        defaultValue: 0,
-      }),
-    }),
-    { label: 'Projekty (přidávej, mazej a přesouvej)', itemLabel: (props) => props.fields.title.value }
-  ),
-};
-
-const referencesSchema = {
-  title: fields.text({ label: 'Nadpis sekce' }),
-  items: fields.array(
-    fields.object({
-      quote: rich('Citát'),
-      name: fields.text({ label: 'Jméno' }),
-      role: fields.text({ label: 'Firma / role' }),
-    }),
-    { label: 'Reference', itemLabel: (props) => props.fields.name.value }
-  ),
-};
-
-const pricingSchema = {
-  title: fields.text({ label: 'Nadpis sekce' }),
-  note: rich('Poznámka pod ceníkem'),
-  plans: fields.array(
-    fields.object({
-      name: fields.text({ label: 'Název balíčku' }),
-      text: rich('Co obsahuje'),
-      price: fields.text({ label: 'Cena', description: 'Třeba „od 12 000 Kč" nebo „Na dotaz".' }),
-    }),
-    { label: 'Balíčky', itemLabel: (props) => props.fields.name.value }
-  ),
-};
-
-const faqSchema = {
-  title: fields.text({ label: 'Nadpis sekce' }),
-  items: fields.array(
-    fields.object({
-      question: fields.text({ label: 'Otázka' }),
-      answer: rich('Odpověď'),
-    }),
-    { label: 'Otázky', itemLabel: (props) => props.fields.question.value }
-  ),
-};
-
-const contactSchema = {
-  title: fields.text({ label: 'Velký nadpis' }),
-  text: rich('Text pod nadpisem'),
-  email: fields.text({ label: 'E-mail' }),
-  phone: fields.text({ label: 'Telefon', description: 'Nepovinné. Když zůstane prázdné, na webu se nezobrazí.' }),
-  buttonLabel: fields.text({ label: 'Text tlačítka' }),
-};
-
-// Jedna stránka v adminu = jedna sekce webu. Soubory: src/content/<jazyk>/<sekce>.json
-const sections = (code: 'en' | 'cs', tag: string) => ({
-  [`${code}Settings`]: singleton({
-    label: `Nastavení webu (${tag})`,
-    path: `src/content/${code}/settings`,
-    format: { data: 'json' },
-    schema: settingsSchema,
-  }),
-  [`${code}Hero`]: singleton({
-    label: `Úvod (${tag})`,
-    path: `src/content/${code}/hero`,
-    format: { data: 'json' },
-    schema: heroSchema,
-  }),
-  [`${code}Work`]: singleton({
-    label: `Ukázky prací (${tag})`,
-    path: `src/content/${code}/work`,
-    format: { data: 'json' },
-    schema: workSchema,
-  }),
-  [`${code}References`]: singleton({
-    label: `Reference (${tag})`,
-    path: `src/content/${code}/references`,
-    format: { data: 'json' },
-    schema: referencesSchema,
-  }),
-  [`${code}Pricing`]: singleton({
-    label: `Ceník (${tag})`,
-    path: `src/content/${code}/pricing`,
-    format: { data: 'json' },
-    schema: pricingSchema,
-  }),
-  [`${code}Faq`]: singleton({
-    label: `FAQ (${tag})`,
-    path: `src/content/${code}/faq`,
-    format: { data: 'json' },
-    schema: faqSchema,
-  }),
-  [`${code}Contact`]: singleton({
-    label: `Kontakt (${tag})`,
-    path: `src/content/${code}/contact`,
-    format: { data: 'json' },
-    schema: contactSchema,
-  }),
 });
 
-const order = (code: string) => [
-  `${code}Hero`,
-  `${code}Work`,
-  `${code}References`,
-  `${code}Pricing`,
-  `${code}Faq`,
-  `${code}Contact`,
-  `${code}Settings`,
-];
+const alignNames = { left: 'vlevo', center: 'uprostřed', right: 'vpravo' };
+
+const workSchema = (code: Code, home: string) => ({
+  help: guide('Projekty s fotkou a popisem. Kliknutím na projekt ho upravíte, tažením změníte pořadí.', `${home}#work`),
+  title: sectionTitle(),
+  intro: rich('Text pod nadpisem', 'Nepovinné. Jedna až dvě věty.'),
+  items: fields.array(
+    fields.object(
+      {
+        title: fields.text({ label: 'Název projektu', validation: required }),
+        description: rich('Popis', 'Dvě až tři věty: pro koho web je a co umí.'),
+        url: fields.url({
+          label: 'Odkaz na web',
+          description: 'Nepovinné. Celá adresa včetně https://. Bez ní se odkaz nezobrazí.',
+        }),
+        photoGroup: group('Fotka'),
+        image: photo(code, 'work', 'Fotka projektu', 'Ideálně aspoň 1200 px na šířku. Bez ní se ukazuje vzorová fotka.'),
+        imageAlt: photoAlt(),
+        placeGroup: group('Umístění na stránce', 'Nepovinné. Na mobilu je fotka vždy přes celou šířku.'),
+        align: fields.select({
+          label: 'Strana',
+          options: [
+            { label: 'Vlevo', value: 'left' },
+            { label: 'Uprostřed', value: 'center' },
+            { label: 'Vpravo', value: 'right' },
+          ],
+          defaultValue: 'center',
+        }),
+        width: fields.integer({
+          label: 'Šířka v px',
+          description: '160 až 1200. Běžně 420 až 680.',
+          defaultValue: 520,
+          validation: { min: 160, max: 1200 },
+        }),
+        offsetX: fields.integer({
+          label: 'Posun do strany v px',
+          description: 'Mínus posune doleva. 0 = bez posunu.',
+          defaultValue: 0,
+          validation: { min: -600, max: 600 },
+        }),
+        offsetY: fields.integer({
+          label: 'Posun nahoru a dolů v px',
+          description: 'Mínus posune nahoru. 0 = bez posunu.',
+          defaultValue: 0,
+          validation: { min: -300, max: 300 },
+        }),
+      },
+      { layout: [12, 12, 12, 12, 12, 12, 12, 6, 6, 6, 6] }
+    ),
+    {
+      label: 'Projekty',
+      description: 'Nový projekt přidáte tlačítkem Přidat.',
+      itemLabel: (props) =>
+        `${props.fields.title.value || 'Nový projekt'} (${alignNames[props.fields.align.value]})`,
+    }
+  ),
+});
+
+const referencesSchema = (home: string) => ({
+  help: guide('Co o vás říkají klienti. Zveřejňujte jen skutečné citáty, se kterými klient souhlasil.', `${home}#references`),
+  title: sectionTitle(),
+  note: fields.text({
+    label: 'Poznámka pod nadpisem',
+    description: 'Teď upozorňuje, že jde o ukázky. Až vložíte skutečné reference, smažte ji.',
+  }),
+  items: fields.array(
+    fields.object(
+      {
+        quote: rich('Co klient řekl', 'Jedna až tři věty, bez uvozovek.'),
+        name: fields.text({ label: 'Jméno', validation: required }),
+        role: fields.text({ label: 'Firma nebo role', description: 'Nepovinné.' }),
+      },
+      { layout: [12, 6, 6] }
+    ),
+    {
+      label: 'Reference',
+      description: 'Nejlépe vypadají tři.',
+      itemLabel: (props) => [props.fields.name.value, props.fields.role.value].filter(Boolean).join(', ') || 'Nová reference',
+    }
+  ),
+});
+
+const pricingSchema = (home: string) => ({
+  help: guide('Balíčky a ceny. Kliknutím na balíček ho upravíte, tažením změníte pořadí.', `${home}#pricing`),
+  title: sectionTitle(),
+  plans: fields.array(
+    fields.object(
+      {
+        name: fields.text({ label: 'Název balíčku', validation: required }),
+        price: fields.text({ label: 'Cena', description: 'Třeba „od 12 000 Kč“ nebo „Na dotaz“.' }),
+        text: rich('Co obsahuje', 'Jedna až dvě věty.'),
+      },
+      { layout: [7, 5, 12] }
+    ),
+    {
+      label: 'Balíčky',
+      itemLabel: (props) => [props.fields.name.value, props.fields.price.value].filter(Boolean).join(' – ') || 'Nový balíček',
+    }
+  ),
+  note: rich('Poznámka pod ceníkem', 'Nepovinné. Třeba na čem závisí konečná cena.'),
+});
+
+const faqSchema = (home: string) => ({
+  help: guide('Otázky, na které se zákazníci ptají nejčastěji. Na webu se odpověď rozbalí kliknutím.', `${home}#faq`),
+  title: sectionTitle(),
+  items: fields.array(
+    fields.object({
+      question: fields.text({ label: 'Otázka', validation: required }),
+      answer: rich('Odpověď', 'Začněte rovnou odpovědí, stačí dvě až tři věty.'),
+    }),
+    { label: 'Otázky a odpovědi', itemLabel: (props) => props.fields.question.value || 'Nová otázka' }
+  ),
+});
+
+const contactSchema = (home: string) => ({
+  help: guide('E-mail a telefon, na které se vám zákazníci ozvou. Údaje uvidí každý návštěvník.', `${home}#contact`),
+  title: fields.text({ label: 'Velký nadpis', validation: required }),
+  text: rich('Text pod nadpisem'),
+  contactGroup: group('Kontaktní údaje'),
+  email: fields.text({
+    label: 'E-mail',
+    validation: { pattern: { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Zadejte celý e-mail, třeba jmeno@firma.cz.' } },
+  }),
+  phone: fields.text({ label: 'Telefon', description: 'Nepovinné. Prázdný se na webu nezobrazí.' }),
+  buttonLabel: fields.text({ label: 'Text tlačítka', description: 'Tlačítko otevře nový e-mail.', validation: required }),
+});
+
+// Jedna stránka v administraci = jedna sekce webu. Soubory: src/content/<jazyk>/<sekce>.json
+const sections = (code: Code, tag: string, home: string) => {
+  const section = (name: string, file: string, anchor = '') => ({
+    label: `${name} (${tag})`,
+    path: `src/content/${code}/${file}`,
+    format: { data: 'json' as const },
+    previewUrl: `${home}${anchor}`,
+  });
+  return {
+    [`${code}Hero`]: singleton({ ...section('Úvod', 'hero'), schema: heroSchema(code, home) }),
+    [`${code}Work`]: singleton({ ...section('Vybrané práce', 'work', '#work'), schema: workSchema(code, home) }),
+    [`${code}References`]: singleton({ ...section('Reference', 'references', '#references'), schema: referencesSchema(home) }),
+    [`${code}Pricing`]: singleton({ ...section('Ceník', 'pricing', '#pricing'), schema: pricingSchema(home) }),
+    [`${code}Faq`]: singleton({ ...section('Časté dotazy', 'faq', '#faq'), schema: faqSchema(home) }),
+    [`${code}Contact`]: singleton({ ...section('Kontakt', 'contact', '#contact'), schema: contactSchema(home) }),
+    [`${code}Settings`]: singleton({ ...section('Název firmy a Google', 'settings'), schema: settingsSchema(home) }),
+  };
+};
+
+// Pořadí v menu je stejné jako pořadí sekcí na webu.
+const order = (code: Code) =>
+  ['Hero', 'Work', 'References', 'Pricing', 'Faq', 'Contact', 'Settings'].map((name) => `${code}${name}`);
 
 export default config({
   storage: { kind: 'github', repo: 'cubajastk-hue/keystatic1' },
+  locale: 'cs-CZ',
   ui: {
+    brand: { name: 'Umber Studio', mark: BrandMark },
     navigation: {
-      'Web anglicky (adresa /)': order('en'),
-      'Web česky (adresa /cs/)': order('cs'),
+      'Český web': order('cs'),
+      'Anglický web': order('en'),
     },
   },
   singletons: {
-    ...sections('en', 'EN'),
-    ...sections('cs', 'CZ'),
+    ...sections('cs', 'CZ', '/cs/'),
+    ...sections('en', 'EN', '/'),
   },
 });

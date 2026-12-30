@@ -2,31 +2,34 @@
   "title": "Vybrané práce",
   "items": [
     {
-      "title": "Ukázkový projekt jedna",
+      "title": "Ukázka 1: Pekárna Na Rohu",
       "url": "",
-      "imageAlt": "",
+      "imageAlt": "Bochníky chleba v dřevěných policích pekárny",
       "align": "left",
       "width": 560,
       "offsetX": 0,
-      "offsetY": 0
+      "offsetY": 0,
+      "image": "/images/cs/work/items/0/image.webp"
     },
     {
-      "title": "Ukázkový projekt dvě",
+      "title": "Ukázka 2: Květiny Tulipán",
       "url": "",
-      "imageAlt": "",
+      "imageAlt": "Kbelíky s červenými a bílými květinami ve stánku",
       "align": "right",
       "width": 420,
       "offsetX": 0,
-      "offsetY": 0
+      "offsetY": 0,
+      "image": "/images/cs/work/items/1/image.webp"
     },
     {
-      "title": "Ukázkový projekt tři",
+      "title": "Ukázka 3: Žluté kolo",
       "url": "",
-      "imageAlt": "",
+      "imageAlt": "Zadní kolo a rám modrého kola",
       "align": "center",
       "width": 680,
       "offsetX": 0,
-      "offsetY": 0
+      "offsetY": 0,
+      "image": "/images/cs/work/items/2/image.webp"
     }
   ]
 }

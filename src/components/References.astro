@@ -5,6 +5,7 @@ const { references, ui } = Astro.props;
   <div class="wrap">
     <div class="section-head">
       <h2 id="references-title" class="section-title">{references.title}</h2>
+      {references.note && <p class="section-intro">{references.note}</p>}
     </div>
     <div class="quotes">
       {references.items.map((item: { quote: string; name: string; role?: string }) => (
