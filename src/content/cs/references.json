@@ -1,18 +1,18 @@
 {
   "title": "Co říkají klienti",
+  "note": "Ukázkové texty od smyšlených firem. Ukazují, jak bude sekce vypadat.",
   "items": [
     {
       "name": "Majitelka pekárny",
-      "role": "Pekárna Na Rohu (ukázka)"
+      "role": "Pekárna Na Rohu"
     },
     {
       "name": "Vedoucí květinářství",
-      "role": "Květiny Tulipán (ukázka)"
+      "role": "Květiny Tulipán"
     },
     {
       "name": "Mechanik",
-      "role": "Žluté kolo (ukázka)"
+      "role": "Žluté kolo"
     }
-  ],
-  "note": "Ukázkové texty od smyšlených firem. Ukazují, jak bude sekce vypadat."
+  ]
 }
