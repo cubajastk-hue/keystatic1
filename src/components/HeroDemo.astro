@@ -1,0 +1,162 @@
+---
+// Živá ukázka v úvodu: návštěvník přepíše nadpis nebo cenu a hned vidí změnu.
+// Texty ukázky jsou v src/i18n/ui.ts. Nic se neukládá ani neodesílá.
+const { ui, image, imageAlt } = Astro.props;
+const demo = ui.demo;
+const firms = demo.firms.map((firm: any, i: number) => ({
+  ...firm,
+  // Fotka z administrace nahradí fotku první firmy.
+  custom: i === 0 && image ? image : null,
+  photoAlt: i === 0 && image ? (imageAlt ?? '') : firm.alt,
+}));
+const first = firms[0];
+---
+<div class="demo" data-demo data-firm={first.id} data-autoprice={demo.autoPrice} role="group" aria-label={demo.label}>
+  <div class="demo__tabs" role="radiogroup" aria-label={demo.pick}>
+    {firms.map((firm: any, i: number) => (
+      <label class="demo__tab">
+        <input
+          type="radio"
+          name="demo-firm"
+          value={firm.id}
+          checked={i === 0}
+          autocomplete="off"
+          data-headline={firm.headline}
+          data-price={firm.price}
+          data-brand={firm.brand}
+          data-item={firm.item}
+        />
+        <span>{firm.tab}</span>
+      </label>
+    ))}
+  </div>
+
+  <div class="demo__site">
+    <div class="demo__photos">
+      {firms.map((firm: any, i: number) => (
+        <img
+          class="demo__photo"
+          data-photo={firm.id}
+          data-active={i === 0 ? '' : undefined}
+          aria-hidden={i === 0 ? undefined : 'true'}
+          src={firm.custom ?? `/images/samples/${firm.id}-1200.webp`}
+          srcset={firm.custom ? undefined : `/images/samples/${firm.id}-640.webp 640w, /images/samples/${firm.id}-1200.webp 1200w`}
+          sizes="(min-width: 900px) 48vw, 92vw"
+          width="1200"
+          height="800"
+          alt={firm.photoAlt}
+        />
+      ))}
+      <p class="demo__brand" data-out="brand">{first.brand}</p>
+    </div>
+    <div class="demo__panel">
+      <p class="demo__headline" data-out="headline">{first.headline}</p>
+      <p class="demo__offer"><span data-out="item">{first.item}</span> <strong data-out="price">{first.price}</strong></p>
+    </div>
+  </div>
+
+  <div class="demo__form">
+    <label class="demo__field demo__field--wide">
+      <span>{demo.headline}</span>
+      <input type="text" data-in="headline" value={first.headline} maxlength="40" autocomplete="off" />
+    </label>
+    <label class="demo__field">
+      <span>{demo.price}</span>
+      <input type="text" data-in="price" value={first.price} maxlength="14" autocomplete="off" />
+    </label>
+  </div>
+  <noscript><style>.demo__form, .demo__tabs, .demo__hint { display: none !important; }</style></noscript>
+</div>
+<p class="demo__hint">{demo.hint}</p>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-demo]');
+  if (root) {
+    type Key = 'headline' | 'price';
+    const radios = [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const input = (key: Key) => root.querySelector<HTMLInputElement>(`[data-in="${key}"]`)!;
+    const output = (key: string) => root.querySelector<HTMLElement>(`[data-out="${key}"]`)!;
+    const keys: Key[] = ['headline', 'price'];
+    const current = () => radios.find((radio) => radio.checked) ?? radios[0];
+
+    const flash = (el: HTMLElement) => {
+      el.classList.remove('is-changed');
+      void el.offsetWidth;
+      el.classList.add('is-changed');
+    };
+
+    const write = (key: Key, value: string) => {
+      output(key).textContent = value;
+      current().dataset[key] = value; // každá firma si pamatuje svoje úpravy
+      flash(output(key));
+    };
+
+    const show = () => {
+      const { value: id, dataset } = current();
+      root.dataset.firm = id;
+      output('brand').textContent = dataset.brand ?? '';
+      output('item').textContent = dataset.item ?? '';
+      for (const key of keys) {
+        input(key).value = dataset[key] ?? '';
+        output(key).textContent = dataset[key] ?? '';
+      }
+      root.querySelectorAll<HTMLElement>('[data-photo]').forEach((photo) => {
+        const active = photo.dataset.photo === id;
+        photo.toggleAttribute('data-active', active);
+        if (active) photo.removeAttribute('aria-hidden');
+        else photo.setAttribute('aria-hidden', 'true');
+      });
+    };
+
+    // Krátké předvedení: jednou samo přepíše cenu. Skončí, jakmile se návštěvník ukázky dotkne.
+    let touched = false;
+    const stop = () => { touched = true; };
+    root.addEventListener('pointerdown', stop);
+    root.addEventListener('focusin', stop);
+    root.addEventListener('input', stop);
+
+    keys.forEach((key) => {
+      input(key).addEventListener('input', () => write(key, input(key).value));
+      // Klepnutí na text v ukázce skočí do správného políčka.
+      output(key).addEventListener('click', () => { input(key).focus(); input(key).select(); });
+    });
+    radios.forEach((radio) => radio.addEventListener('change', show));
+
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const play = async () => {
+      const field = input('price');
+      const from = field.value;
+      const to = root.dataset.autoprice || from;
+      const steps: string[] = [];
+      let same = 0;
+      while (same < from.length && from[same] === to[same]) same++;
+      const digits = from.match(/\d+/)?.[0].length ?? 0;
+      const cut = (from.match(/\d/)?.index ?? 0) + digits;
+      const tail = from.slice(cut);
+      for (let i = cut - 1; i >= same; i--) steps.push(from.slice(0, i) + tail);
+      const end = to.length - tail.length;
+      for (let i = same + 1; i <= end; i++) steps.push(to.slice(0, i) + tail);
+      field.classList.add('is-typing');
+      for (const value of steps) {
+        await wait(260);
+        if (touched) break;
+        field.value = value;
+        write('price', value);
+      }
+      field.classList.remove('is-typing');
+      if (touched && field.value !== from && field.value !== to && document.activeElement !== field) {
+        field.value = to;
+        write('price', to);
+      }
+    };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const seen = new IntersectionObserver(async (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        seen.disconnect();
+        await wait(1600);
+        if (!touched) play();
+      }, { threshold: 0.6 });
+      seen.observe(root);
+    }
+  }
+</script>

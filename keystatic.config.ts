@@ -31,8 +31,8 @@ const heroSchema = {
   intro: rich('Úvodní text pod nadpisem'),
   buttonLabel: fields.text({ label: 'Text tlačítka', description: 'Tlačítko pod úvodním textem, vede ke kontaktu.' }),
   image: fields.image({
-    label: 'Fotka vpravo',
-    description: 'Čtvercová fotka vedle nadpisu. Dokud není nahraná, ukazuje se prázdný čtverec.',
+    label: 'Fotka v živé ukázce',
+    description: 'Fotka na šířku (3 : 2) v ukázce vedle nadpisu. Nahradí fotku první firmy. Dokud není nahraná, ukazuje se vzorová.',
     directory: 'public/images/hero',
     publicPath: '/images/hero/',
   }),

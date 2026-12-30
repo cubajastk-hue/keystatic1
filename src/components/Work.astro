@@ -16,8 +16,17 @@ const { work, ui } = Astro.props;
 const limit = (value: number | null | undefined, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 
-const rows = (work.items as Item[]).map((item) => ({
+// Dokud projekt nemá vlastní fotku z administrace, ukáže se vzorová z public/images/samples.
+const samples = [
+  { src: '/images/samples/work-1-1200.webp', width: 1200, height: 800 },
+  { src: '/images/samples/work-2-640.webp', width: 640, height: 800 },
+  { src: '/images/samples/work-3-1200.webp', width: 1200, height: 800 },
+];
+
+const rows = (work.items as Item[]).map((item, i) => ({
   ...item,
+  sample: samples[i % samples.length],
+  sampleAlt: ui.work.alts[i % samples.length],
   align: item.align ?? 'center',
   style: `--w:${limit(item.width, 160, 1200, 520)}px;--x:${limit(item.offsetX, -600, 600, 0)}px;--y:${limit(item.offsetY, -300, 300, 0)}px`,
 }));
@@ -27,15 +36,20 @@ const rows = (work.items as Item[]).map((item) => ({
     <div class="section-head">
       <h2 id="work-title" class="section-title">{work.title}</h2>
       {work.introHtml && <div class="section-intro rich" set:html={work.introHtml}></div>}
+      <p class="work-hint"><span>{ui.work.hint}</span> <button type="button" data-work-reset hidden>{ui.work.reset}</button></p>
     </div>
     <div class="work">
       {rows.map((item) => (
         <div class="work__row" data-align={item.align}>
           <figure class="work__item" style={item.style}>
-            <div class="work__media">
+            <div class="work__media" data-drag>
               {item.image
                 ? <img class="work__img" src={item.image} alt={item.imageAlt ?? ''} loading="lazy" decoding="async" />
-                : <div class="ph" role="img" aria-label={ui.placeholder}></div>}
+                : <img class="work__img" {...item.sample} alt={item.sampleAlt} loading="lazy" decoding="async" />}
+              <button type="button" class="work__grip" aria-label={`${ui.work.move}: ${item.title}`} aria-description={ui.work.keys}>
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></svg>
+              </button>
+              <output class="work__pos" data-x={ui.work.x} data-y={ui.work.y}></output>
             </div>
             <figcaption class="work__caption">
               <strong class="work__title">{item.title}</strong>
@@ -48,3 +62,92 @@ const rows = (work.items as Item[]).map((item) => ({
     </div>
   </div>
 </section>
+
+<script>
+  // Fotky jde chytit a posunout, stejně jako je v administraci posouvá majitel webu.
+  // Platí jen pro tohoto návštěvníka, nic se neukládá.
+  const section = document.querySelector<HTMLElement>('#work');
+  const wide = matchMedia('(min-width: 700px)');
+  if (section) {
+    const reset = section.querySelector<HTMLButtonElement>('[data-work-reset]')!;
+    const undo: (() => void)[] = [];
+    let top = 1;
+
+    section.querySelectorAll<HTMLElement>('[data-drag]').forEach((media) => {
+      const item = media.closest<HTMLElement>('.work__item')!;
+      const grip = media.querySelector<HTMLButtonElement>('.work__grip')!;
+      const pos = media.querySelector<HTMLOutputElement>('.work__pos')!;
+      let x = 0;
+      let y = 0;
+
+      const move = (nextX: number, nextY: number) => {
+        // Fotka nesmí opustit sekci.
+        const area = section.getBoundingClientRect();
+        const box = item.getBoundingClientRect();
+        const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, Math.min(min, 0)), Math.max(max, 0));
+        // Skutečný posun na obrazovce (během animace se liší od x a y).
+        const [shownX = 0, shownY = 0] = getComputedStyle(item).translate.split(' ').map((v) => parseFloat(v) || 0);
+        const homeX = box.left - shownX;
+        const homeY = box.top - shownY;
+        x = Math.round(clamp(nextX, area.left + 8 - homeX, area.right - 24 - homeX - box.width));
+        y = Math.round(clamp(nextY, area.top + 8 - homeY, area.bottom - 24 - homeY - box.height));
+        item.style.translate = `${x}px ${y}px`;
+        pos.textContent = `${pos.dataset.x} ${x} px, ${pos.dataset.y} ${y} px`;
+        if (x || y) reset.hidden = false;
+      };
+      const home = () => {
+        x = 0;
+        y = 0;
+        item.style.translate = '';
+        pos.textContent = '';
+        item.classList.remove('is-moved');
+      };
+      undo.push(home);
+      const lift = () => {
+        item.style.zIndex = String(++top);
+        item.classList.add('is-moved');
+      };
+
+      let start: { px: number; py: number; x: number; y: number } | null = null;
+      media.addEventListener('dragstart', (event) => event.preventDefault());
+      media.addEventListener('pointerdown', (event) => {
+        // Dotykem se fotka chytá jen za tlačítko, aby šlo stránku normálně posouvat.
+        const onGrip = grip.contains(event.target as Node);
+        if (!wide.matches || event.button !== 0 || (event.pointerType === 'touch' && !onGrip)) return;
+        start = { px: event.clientX, py: event.clientY, x, y };
+        media.setPointerCapture(event.pointerId);
+        item.classList.add('is-dragging');
+        lift();
+      });
+      media.addEventListener('pointermove', (event) => {
+        if (start) move(start.x + event.clientX - start.px, start.y + event.clientY - start.py);
+      });
+      const drop = () => {
+        start = null;
+        item.classList.remove('is-dragging');
+      };
+      media.addEventListener('pointerup', drop);
+      media.addEventListener('pointercancel', drop);
+      media.addEventListener('lostpointercapture', drop);
+
+      grip.addEventListener('keydown', (event) => {
+        const step: Record<string, [number, number]> = {
+          ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24],
+        };
+        if (event.key === 'Escape') home();
+        else if (step[event.key]) {
+          event.preventDefault();
+          lift();
+          move(x + step[event.key][0], y + step[event.key][1]);
+        }
+      });
+    });
+
+    const all = () => { undo.forEach((home) => home()); reset.hidden = true; };
+    reset.addEventListener('click', () => {
+      all();
+      section.querySelector<HTMLButtonElement>('.work__grip')?.focus({ preventScroll: true });
+    });
+    addEventListener('resize', () => { if (!reset.hidden) all(); });
+  }
+</script>

@@ -1,4 +1,6 @@
 ---
+import HeroDemo from './HeroDemo.astro';
+
 const { hero, ui } = Astro.props;
 const lines: string[] = String(hero.headline ?? '')
   .split('\n')
@@ -18,11 +20,7 @@ const facts: { value: string; label: string }[] = hero.facts ?? [];
       <a class="btn" href="#contact">{hero.buttonLabel}</a>
     </div>
     <div class="hero__media">
-      <div class="frame">
-        {hero.image
-          ? <img class="frame__img" src={hero.image} alt={hero.imageAlt ?? ''} />
-          : <div class="ph" role="img" aria-label={ui.placeholder}></div>}
-      </div>
+      <HeroDemo ui={ui} image={hero.image} imageAlt={hero.imageAlt} />
     </div>
   </div>
   {facts.length > 0 && (
