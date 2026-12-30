@@ -52,7 +52,7 @@ a {
   position: absolute;
   left: -999px;
   top: 0;
-  z-index: 10;
+  z-index: 30;
   padding: 12px 16px;
   background: #fff;
   color: #000;
@@ -191,13 +191,99 @@ a {
 .lang a:hover { text-decoration: underline; }
 .lang a[aria-current="true"] { background: var(--white); color: var(--black); }
 
-/* Phones: brand and language on the first row, menu on its own row */
+/* Phones without JavaScript: brand and language on the first row, links on their own row */
 @media (max-width: 699px) {
   .site-header__right { display: contents; }
   .brand { order: 1; }
   .site-header__right > nav:last-child { order: 2; }
   .site-header__right > nav:first-child { order: 3; flex-basis: 100%; }
   .nav { gap: 0 1rem; }
+}
+
+/* Phones: a bar that stays at the top, links open below it */
+.burger { display: none; }
+
+@media (max-width: 699px) {
+  .js { scroll-padding-top: 4.5rem; }
+  .js.menu-open { overflow: hidden; }
+  .js .site-header { position: sticky; top: 0; z-index: 20; }
+  .js .site-header__bar { flex-wrap: nowrap; gap: 0.75rem; }
+  .js .brand { flex: 1; min-width: 0; }
+  .js .site-header__right > nav:first-child { flex-basis: auto; }
+
+  .js .burger {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    color: var(--black);
+    background: var(--white);
+    border: 0;
+    cursor: pointer;
+  }
+  .burger__lines,
+  .burger__lines::before,
+  .burger__lines::after {
+    display: block;
+    width: 24px;
+    height: 3px;
+    background: currentColor;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  .burger__lines::before,
+  .burger__lines::after { content: ""; }
+  .burger__lines::before { transform: translateY(-8px); }
+  .burger__lines::after { transform: translateY(5px); }
+  .burger[aria-expanded="true"] .burger__lines { background: transparent; }
+  .burger[aria-expanded="true"] .burger__lines::before,
+  .burger[aria-expanded="true"] .burger__lines::after { background: var(--black); }
+  .burger[aria-expanded="true"] .burger__lines::before { transform: rotate(45deg); }
+  .burger[aria-expanded="true"] .burger__lines::after { transform: translateY(-3px) rotate(-45deg); }
+
+  .js .nav {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: block;
+    max-height: calc(100vh - 4.5rem);
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    padding: 0.5rem var(--pad) 1rem;
+    background: var(--brown-800);
+    border-block: var(--line) solid var(--white);
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.25s ease, visibility 0.25s;
+  }
+  .js.menu-open .nav { visibility: visible; clip-path: inset(0); }
+  .js .nav li + li { border-top: 1px solid var(--brown-600); }
+  .js .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    font-size: 1.625rem;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  /* The page under an open menu goes dark */
+  .js .site-header::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background: rgb(0 0 0 / 0.65);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s;
+  }
+  .js.menu-open .site-header::after { opacity: 1; visibility: visible; }
 }
 
 @media (min-width: 700px) {
@@ -478,6 +564,11 @@ a {
 
 @media (min-width: 800px) {
   .plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: baseline; }
+  /* All rows share the same columns, however long the price is */
+  @supports (grid-template-columns: subgrid) {
+    .plans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; column-gap: 2rem; }
+    .plan { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  }
   .plan__price { text-align: right; white-space: nowrap; }
 }
 

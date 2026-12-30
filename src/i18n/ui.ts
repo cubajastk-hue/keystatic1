@@ -10,6 +10,7 @@ export const ui = {
     lang: 'en',
     skip: 'Skip to content',
     mainNav: 'Main',
+    menu: 'Menu',
     languageNav: 'Language',
     visit: 'Visit the website',
     demo: {
@@ -42,6 +43,7 @@ export const ui = {
     lang: 'cs',
     skip: 'Přeskočit na obsah',
     mainNav: 'Hlavní nabídka',
+    menu: 'Menu',
     languageNav: 'Jazyk',
     visit: 'Otevřít web',
     demo: {
@@ -68,6 +70,6 @@ export const ui = {
     },
     quoteOpen: '„',
     quoteClose: '“',
-    nav: { work: 'Ukázky', references: 'Reference', pricing: 'Ceník', faq: 'Časté dotazy', contact: 'Kontakt' },
+    nav: { work: 'Práce', references: 'Reference', pricing: 'Ceník', faq: 'Časté dotazy', contact: 'Kontakt' },
   },
 } as const;

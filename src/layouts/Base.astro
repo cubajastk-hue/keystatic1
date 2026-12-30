@@ -17,6 +17,7 @@ const { title, description, lang, skip } = Astro.props;
     <meta name="color-scheme" content="light" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="icon" href="data:," />
   </head>
   <body>

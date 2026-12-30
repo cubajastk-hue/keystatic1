@@ -32,7 +32,7 @@ const links = [
 ].filter((link) => link.show);
 ---
 <Base title={site.meta.title} description={site.meta.description} lang={t.lang} skip={t.skip}>
-  <Header brand={site.brand} links={links} lang={lang} mainNav={t.mainNav} languageNav={t.languageNav} />
+  <Header brand={site.brand} links={links} lang={lang} mainNav={t.mainNav} menu={t.menu} languageNav={t.languageNav} />
   <main id="main">
     <Hero hero={site.hero} ui={t} />
     {showWork && <Work work={site.work} ui={t} />}
