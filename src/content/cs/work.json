@@ -4,7 +4,7 @@
     {
       "title": "Ukázka 1: Pekárna Na Rohu",
       "image": "/images/cs/work/items/0/image.webp",
-      "imageAlt": "Bochníky chleba v dřevěných policích pekárny",
+      "imageAlt": "Police pekárny plné bochníků a baget",
       "align": "left",
       "width": 560,
       "offsetX": 0,
@@ -13,7 +13,7 @@
     {
       "title": "Ukázka 2: Květiny Tulipán",
       "image": "/images/cs/work/items/1/image.webp",
-      "imageAlt": "Kbelíky s červenými a bílými květinami ve stánku",
+      "imageAlt": "Plechové kbelíky s tulipány a pryskyřníky v květinářství",
       "align": "right",
       "width": 420,
       "offsetX": 0,
@@ -22,7 +22,7 @@
     {
       "title": "Ukázka 3: Žluté kolo",
       "image": "/images/cs/work/items/2/image.webp",
-      "imageAlt": "Zadní kolo a rám modrého kola",
+      "imageAlt": "Tři žlutá kola na zdi dílny nad pracovním stolem",
       "align": "center",
       "width": 680,
       "offsetX": 0,

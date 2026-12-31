@@ -4,7 +4,7 @@
     {
       "title": "Sample 1: Corner Bakery",
       "url": "",
-      "imageAlt": "Loaves of bread on wooden bakery shelves",
+      "imageAlt": "Bakery shelves full of round loaves and baguettes",
       "align": "left",
       "width": 560,
       "offsetX": 0,
@@ -14,7 +14,7 @@
     {
       "title": "Sample 2: Tulip & Co.",
       "url": "",
-      "imageAlt": "Buckets of red and white flowers at a flower stall",
+      "imageAlt": "Zinc buckets of tulips and ranunculus in a flower shop",
       "align": "right",
       "width": 420,
       "offsetX": 0,
@@ -24,7 +24,7 @@
     {
       "title": "Sample 3: Yellow Wheel",
       "url": "",
-      "imageAlt": "Rear wheel and frame of a blue bicycle",
+      "imageAlt": "Three yellow bicycle wheels on a workshop wall above a workbench",
       "align": "center",
       "width": 680,
       "offsetX": 0,

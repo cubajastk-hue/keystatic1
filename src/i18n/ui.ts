@@ -21,9 +21,9 @@ export const ui = {
       hint: 'Sample businesses. Change the headline or price and watch the page.',
       autoPrice: '$7.50',
       firms: [
-        { id: 'bakery', tab: 'Bakery', brand: 'Corner Bakery', headline: 'Fresh bread from 6 am', item: 'Sourdough loaf', price: '$6', alt: 'Hands holding a round loaf in a linen cloth' },
-        { id: 'florist', tab: 'Florist', brand: 'Tulip & Co.', headline: 'Tulips are in', item: 'Mixed bouquet', price: '$24', alt: 'Person holding a bouquet of colourful tulips' },
-        { id: 'bikes', tab: 'Bike repair', brand: 'Yellow Wheel', headline: 'Ready for the ride', item: 'Full service', price: '$60', alt: 'Rear hub and chain of a yellow bicycle' },
+        { id: 'bakery', tab: 'Bakery', brand: 'Corner Bakery', headline: 'Fresh bread from 6 am', item: 'Sourdough loaf', price: '$6', alt: 'Round sourdough loaf on a linen cloth' },
+        { id: 'florist', tab: 'Florist', brand: 'Tulip & Co.', headline: 'Tulips are in', item: 'Mixed bouquet', price: '$24', alt: 'Bouquet of colourful tulips in a glass vase' },
+        { id: 'bikes', tab: 'Bike repair', brand: 'Yellow Wheel', headline: 'Ready for the ride', item: 'Full service', price: '$60', alt: 'Front wheel of a yellow bicycle against a brown wall' },
       ],
     },
     work: {
@@ -54,9 +54,9 @@ export const ui = {
       hint: 'Ukázkové firmy. Přepište nadpis nebo cenu a sledujte web.',
       autoPrice: '95 Kč',
       firms: [
-        { id: 'bakery', tab: 'Pekárna', brand: 'Pekárna Na Rohu', headline: 'Čerstvý chleba od šesti', item: 'Kváskový bochník', price: '89 Kč', alt: 'Ruce drží kulatý bochník v plátěné utěrce' },
-        { id: 'florist', tab: 'Květinářství', brand: 'Květiny Tulipán', headline: 'Tulipány jsou tady', item: 'Míchaná kytice', price: '450 Kč', alt: 'Člověk drží kytici barevných tulipánů' },
-        { id: 'bikes', tab: 'Servis kol', brand: 'Žluté kolo', headline: 'Kolo připravené na sezonu', item: 'Velký servis', price: '1 200 Kč', alt: 'Zadní náboj a řetěz žlutého kola' },
+        { id: 'bakery', tab: 'Pekárna', brand: 'Pekárna Na Rohu', headline: 'Čerstvý chleba od šesti', item: 'Kváskový bochník', price: '89 Kč', alt: 'Kulatý kváskový bochník na plátěné utěrce' },
+        { id: 'florist', tab: 'Květinářství', brand: 'Květiny Tulipán', headline: 'Tulipány jsou tady', item: 'Míchaná kytice', price: '450 Kč', alt: 'Kytice barevných tulipánů ve skleněné váze' },
+        { id: 'bikes', tab: 'Servis kol', brand: 'Žluté kolo', headline: 'Kolo připravené na sezonu', item: 'Velký servis', price: '1 200 Kč', alt: 'Přední kolo žlutého bicyklu před hnědou zdí' },
       ],
     },
     work: {
