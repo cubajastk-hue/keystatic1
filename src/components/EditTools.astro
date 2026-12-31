@@ -9,13 +9,11 @@ interface Props {
   row?: boolean;
 }
 const { list, i, count, name, row = false } = Astro.props;
-const back = row ? 'doleva' : 'nahoru';
-const next = row ? 'doprava' : 'dolů';
+import { icon } from '../editor/icons';
 ---
 {Astro.locals.edit && (
   <div class="ed-tools" role="group" aria-label={name}>
-    <button type="button" data-do="back" data-list={list} data-i={i} disabled={i === 0} aria-label={`Posunout ${back}: ${name}`} title={`Posunout ${back}`}>{row ? '←' : '↑'}</button>
-    <button type="button" data-do="next" data-list={list} data-i={i} disabled={i === count - 1} aria-label={`Posunout ${next}: ${name}`} title={`Posunout ${next}`}>{row ? '→' : '↓'}</button>
-    <button type="button" data-do="remove" data-list={list} data-i={i} aria-label={`Smazat: ${name}`}>Smazat</button>
+    {count > 1 && <button type="button" data-grip data-list={list} data-i={i} data-name={name} data-row={row ? '' : undefined} aria-label={`Změnit pořadí: ${name}. Táhněte, nebo použijte šipky.`} title="Chyťte a přetáhněte" set:html={icon('grip')} />}
+    <button type="button" data-do="remove" data-list={list} data-i={i} aria-label={`Smazat: ${name}`} title="Smazat" set:html={icon('trash')} />
   </div>
 )}

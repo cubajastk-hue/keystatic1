@@ -86,6 +86,12 @@ const formHook = `  useEffect(() => {
   useEffect(() => () => globalThis.__nahled?.hide(), []);
 `;
 
+// Vlastní úvodní obrazovka (src/editor/prehled.ts). Bez ní se ukáže původní přehled Keystaticu.
+const homeStart = 'function DashboardPage(props) {\n';
+const homeHook = `  const Own = globalThis.__prehled;
+  if (Own) return /*#__PURE__*/jsx(Own, { items: useNavItems(), go: useRouter().push });
+`;
+
 // Jedno uložení zapíše všechny rozepsané sekce najednou. Když některou mezitím upravil
 // někdo jiný, neuloží se nic, aby se jeho změny nepřepsaly.
 const saveHooks = [
@@ -105,6 +111,7 @@ const draftMessage = 'if (draft && state === draft.state) {';
 
 const patch = (code) => {
   code = code.replace(formStart, (start) => start + formHook);
+  code = code.replace(homeStart, (start) => start + homeHook);
   if (saveHooks.every(([from]) => code.split(from).length === 2)) {
     for (const [from, to] of saveHooks) code = code.replace(from, () => to);
   }
@@ -140,7 +147,7 @@ export const keystaticPatch = () => ({
     const file = id.split('?')[0];
     if (!files.test(file)) return;
     if (file.endsWith('keystatic-core-ui.js')) {
-      const missing = [formStart, ...saveHooks.map(([from]) => from)].filter((from) => code.split(from).length !== 2);
+      const missing = [formStart, homeStart, ...saveHooks.map(([from]) => from)].filter((from) => code.split(from).length !== 2);
       if (missing.length) this.warn(`Psaní do stránky se nenapojilo celé, Keystatic změnil: ${missing.join(' | ')}`);
     }
     return { code: patch(code), map: null };

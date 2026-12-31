@@ -108,7 +108,7 @@ const workSchema = (code: Code, home: string) => ({
         photoGroup: group('Fotka'),
         image: photo(code, 'work', 'Fotka projektu', 'Ideálně aspoň 1200 px na šířku. Bez ní se ukazuje vzorová fotka.'),
         imageAlt: photoAlt(),
-        placeGroup: group('Umístění na stránce', 'Nepovinné. Na mobilu je fotka vždy přes celou šířku.'),
+        placeGroup: group('Umístění na stránce', 'Nejrychlejší je chytit fotku přímo na stránce. Na mobilu je fotka vždy přes celou šířku.'),
         align: fields.select({
           label: 'Strana',
           options: [
@@ -128,13 +128,13 @@ const workSchema = (code: Code, home: string) => ({
           label: 'Posun do strany v px',
           description: 'Mínus posune doleva. 0 = bez posunu.',
           defaultValue: 0,
-          validation: { min: -600, max: 600 },
+          validation: { min: -1200, max: 1200 },
         }),
         offsetY: fields.integer({
           label: 'Posun nahoru a dolů v px',
           description: 'Mínus posune nahoru. 0 = bez posunu.',
           defaultValue: 0,
-          validation: { min: -300, max: 300 },
+          validation: { min: -600, max: 600 },
         }),
       },
       { layout: [12, 12, 12, 12, 12, 12, 12, 6, 6, 6, 6] }

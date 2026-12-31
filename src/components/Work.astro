@@ -34,7 +34,7 @@ const rows = ((work.items ?? []) as Item[]).map((item, i) => ({
   sample: samples[i % samples.length],
   sampleAlt: ui.work.alts[i % samples.length],
   align: item.align ?? 'center',
-  style: `--w:${limit(item.width, 160, 1200, 520)}px;--x:${limit(item.offsetX, -600, 600, 0)}px;--y:${limit(item.offsetY, -300, 300, 0)}px`,
+  style: `--w:${limit(item.width, 160, 1200, 520)}px;--x:${limit(item.offsetX, -1200, 1200, 0)}px;--y:${limit(item.offsetY, -600, 600, 0)}px`,
 }));
 ---
 <section id="work" class="section section--light section--work" aria-labelledby="work-title">
@@ -48,7 +48,7 @@ const rows = ((work.items ?? []) as Item[]).map((item, i) => ({
       {rows.map((item, i) => (
         <div class="work__row" data-align={item.align}>
           <figure class="work__item" style={item.style}>
-            <div class="work__media" data-drag={edit.on ? undefined : ''}>
+            <div class="work__media" data-drag={edit.on ? undefined : ''} {...edit.on ? { 'data-free': i, tabindex: 0, role: 'group', 'aria-label': `Fotka: ${item.title}. Táhněte, nebo posuňte šipkami.` } : {}}>
               {item.image
                 ? <img class="work__img" src={item.image} alt={item.imageAlt ?? ''} loading="lazy" decoding="async" />
                 : <img class="work__img" {...item.sample} alt={item.sampleAlt} loading="lazy" decoding="async" />}
@@ -56,7 +56,8 @@ const rows = ((work.items ?? []) as Item[]).map((item, i) => ({
                 <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></svg>
               </button>}
               {!edit.on && <output class="work__pos" data-x={ui.work.x} data-y={ui.work.y}></output>}
-              <EditPhoto path={`Work:items.${i}.image`} custom={Boolean(item.image)} />
+              <EditPhoto path={`Work:items.${i}.image`} custom={Boolean(item.image)} i={i} moved={Boolean(item.offsetX || item.offsetY)} />
+              {edit.on && <button type="button" class="ed-size" aria-label={`Velikost fotky: ${item.title}. Táhněte, nebo použijte šipky.`} title="Změnit velikost"></button>}
             </div>
             <figcaption class="work__caption">
               <strong class="work__title" {...edit.text(`Work:items.${i}.title`, 'Název projektu')}>{item.title}</strong>

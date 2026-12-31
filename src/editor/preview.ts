@@ -6,6 +6,8 @@
 //   3. Co člověk napíše do stránky, zapíše se do souborů a přes write() zpátky do formuláře.
 // Ukládá se pořád formulářem. Když se psaní do stránky nenačte, formulář funguje dál.
 
+import { attachDrag } from './drag';
+import { icon } from './icons';
 import { pack, Photo, put, Rich, sameFiles, unpack, type Files } from './model';
 import { pageStyle } from './page-style';
 import { cleanLink, toMarkdoc } from './rich';
@@ -32,35 +34,46 @@ type Section = Snapshot & { label: string; path: string; saved: Files | null; ba
 
 const css = `
 #nahled, #nahled-open { font-family: var(--kui-typography-font-family-base, system-ui, sans-serif); color: var(--ed-text); }
-#nahled { position: fixed; z-index: 200000; inset: 0 0 0 auto; width: var(--nahled); display: flex; flex-direction: column; background: var(--ed-soft); border-left: 1px solid var(--ed-line); }
-#nahled[hidden], #nahled [hidden], #nahled-open[hidden] { display: none; }
-#nahled header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 63px; box-sizing: border-box; padding: 8px 16px; border-bottom: 1px solid var(--ed-line); }
-#nahled h2 { margin: 0; font-size: 16px; font-weight: 700; }
-#nahled [role="status"] { flex: 1 1 12rem; margin: 0; font-size: 14px; line-height: 1.35; color: var(--ed-muted); }
-#nahled [role="status"].is-error { color: var(--ed-text); font-weight: 700; }
-#nahled button, #nahled-open { min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: inherit; background: transparent; border: 1px solid var(--ed-line); border-radius: 8px; cursor: pointer; }
-#nahled button { font-family: inherit; }
-#nahled button:hover:enabled { border-color: currentColor; }
-#nahled button:disabled { opacity: 0.55; cursor: default; }
+#nahled { position: fixed; z-index: 200000; inset: 0 0 0 auto; width: var(--nahled); display: flex; flex-direction: column; background: var(--ed-app); }
+#nahled *, #nahled-open { box-sizing: border-box; }
+#nahled[hidden], #nahled [hidden], #nahled-open[hidden] { display: none !important; }
+#nahled header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px 16px; min-height: 60px; padding: 8px 12px 8px 16px; }
+#nahled .title { min-width: 0; }
+#nahled h2 { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; }
+#nahled [role="status"] { margin: 0; font-size: 13px; line-height: 1.35; color: var(--ed-muted); }
+#nahled[data-changed] [role="status"] { color: var(--ed-warn); }
+#nahled [role="status"].is-error { color: var(--ed-bad); font-weight: 600; }
+#nahled .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+#nahled .actions button, #nahled-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 13px; font: inherit; font-size: 14px; font-weight: 550; white-space: nowrap; color: var(--ed-text); background: transparent; border: 0; border-radius: 9px; cursor: pointer; }
+#nahled .actions .square { width: 38px; padding: 0; }
+#nahled .actions button:hover:enabled, #nahled .actions button[aria-pressed="true"] { background: var(--ed-raised); }
 #nahled button:focus-visible, #nahled-open:focus-visible { outline: 2px solid var(--ed-link); outline-offset: 2px; }
-#nahled .sizes { display: flex; }
-#nahled .sizes button:first-child { border-radius: 8px 0 0 8px; }
-#nahled .sizes button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
-#nahled button[aria-pressed="true"], #nahled [data-save]:enabled { background: var(--ed-link); border-color: var(--ed-link); color: var(--ed-soft); }
-#nahled .google { padding: 12px 16px; background: #fff; color: #474747; font: 14px/1.5 Arial, sans-serif; border-bottom: 1px solid var(--ed-line); }
-#nahled .google strong { display: block; font-size: 20px; line-height: 1.3; font-weight: 400; color: #1a0dab; }
+#nahled .actions [data-save] { min-width: 92px; margin-left: 6px; font-weight: 600; color: #fff; background: var(--ed-accent); }
+#nahled .actions [data-save]:hover:enabled { background: var(--ed-accent-on); }
+#nahled .actions [data-save]:disabled { color: var(--ed-muted); background: var(--ed-well); cursor: default; }
+#nahled .ed-switch button { display: grid; place-items: center; width: 44px; min-height: 32px; padding: 0; }
+#nahled .google { margin: 0 12px 12px; padding: 16px 20px; background: #fff; color: #474747; font: 14px/1.5 Arial, sans-serif; border-radius: 12px; }
+#nahled .google strong { display: block; margin-top: 6px; font-size: 20px; line-height: 1.3; font-weight: 400; color: #1a0dab; }
 #nahled .google span { display: block; max-width: 48rem; }
-#nahled .google [contenteditable] { outline: 2px dashed transparent; outline-offset: 3px; }
-#nahled .google [contenteditable]:hover { outline-color: #c98a5e; }
-#nahled .google [contenteditable]:focus { outline: 3px solid #d9783a; }
-#nahled .google [contenteditable]:empty::before { content: attr(aria-label); font-style: italic; opacity: 0.7; }
-#nahled .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#nahled .google [contenteditable] { outline: 1.5px solid transparent; outline-offset: 3px; }
+#nahled .google [contenteditable]:hover { outline-color: #1f6fef; }
+#nahled .google [contenteditable]:focus { outline: 2px solid #1f6fef; }
+#nahled .google [contenteditable]:empty::before { content: attr(aria-label); opacity: 0.7; }
+#nahled .stage { position: relative; flex: 1; min-height: 0; margin: 0 12px 12px; overflow: hidden; background: var(--ed-well); border-radius: 12px; }
 #nahled iframe { position: absolute; top: 0; left: 50%; border: 0; background: #fff; transform-origin: 0 0; }
 #nahled.is-saving iframe { pointer-events: none; opacity: 0.7; }
-#nahled-open { position: fixed; z-index: 200000; right: 20px; bottom: 20px; padding: 0 20px; min-height: 48px; background: var(--ed-link); border-color: var(--ed-link); color: var(--ed-soft); box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+#nahled-open { position: fixed; font-family: var(--kui-typography-font-family-base, system-ui, sans-serif); z-index: 200000; right: 20px; bottom: 20px; height: 48px; padding: 0 20px; color: #fff; background: var(--ed-accent); box-shadow: 0 6px 20px rgb(0 0 0 / 0.3); }
+@media (max-width: 700px) {
+  #nahled header { grid-template-columns: minmax(0, 1fr) auto; }
+  #nahled .title { grid-column: 1 / -1; }
+  #nahled .stage { margin: 0; border-radius: 0; }
+}
 @media (min-width: 1100px) {
   html { --nahled: calc(100vw - 255px); }
   html.nahled-form { --nahled: calc((100vw - 255px) * 0.56); }
+  html.nahled-form #nahled header { grid-template-columns: minmax(0, 1fr) auto; }
+  html.nahled-form #nahled .title { grid-column: 1 / -1; }
+  html.nahled-form #nahled .ed-switch { justify-self: start; }
   html.nahled-page #singleton-form { visibility: hidden; }
   html.has-nahled body > astro-island > .kui-theme,
   html.has-nahled .kui-theme div:has(> div > [role="dialog"]) { width: calc(100% - var(--nahled)); }
@@ -119,16 +132,17 @@ function install() {
   pane.setAttribute('data-react-aria-top-layer', 'true');
   pane.innerHTML = `
     <header>
-      <h2></h2>
-      <p role="status"></p>
-      <button type="button" data-undo hidden>Vrátit zpět</button>
-      <button type="button" data-discard hidden>Zahodit změny</button>
-      <div class="sizes" role="group" aria-label="Velikost stránky">
-        <button type="button" data-size="desktop">Počítač</button><button type="button" data-size="mobile">Mobil</button>
+      <div class="title"><h2></h2><p role="status"></p></div>
+      <div class="ed-switch" role="group" aria-label="Velikost stránky">
+        <button type="button" data-size="desktop" title="Počítač" aria-label="Počítač">${icon('desktop')}</button><button type="button" data-size="mobile" title="Mobil" aria-label="Mobil">${icon('mobile')}</button>
       </div>
-      <button type="button" data-form aria-pressed="false">Další nastavení</button>
-      <button type="button" data-save>Uložit</button>
-      <button type="button" data-close>Zpět na formulář</button>
+      <div class="actions">
+        <button type="button" data-undo class="square" title="Vrátit zpět" aria-label="Vrátit zpět" hidden>${icon('undo')}</button>
+        <button type="button" data-discard hidden>Zahodit změny</button>
+        <button type="button" data-form aria-pressed="false">${icon('settings')}<span>Další nastavení</span></button>
+        <button type="button" data-save>Uložit</button>
+        <button type="button" data-close>Zpět na formulář</button>
+      </div>
     </header>
     <div class="google" hidden>Takhle to může vypadat v Googlu. Texty můžete přepsat:<strong contenteditable="true" role="textbox" aria-label="Titulek" data-meta="title"></strong><span contenteditable="true" role="textbox" aria-label="Popis" data-meta="description"></span></div>
     <div class="stage"><iframe title="Stránka webu"></iframe></div>
@@ -204,8 +218,15 @@ function install() {
     find('[data-close]').hidden = wide.matches;
     find('[data-form]').hidden = saveButton.hidden = !wide.matches;
     find('[data-form]').setAttribute('aria-pressed', String(form));
-    find('[data-form]').textContent = form ? 'Skrýt nastavení' : 'Další nastavení';
+    find('[data-form] span').textContent = form ? 'Skrýt nastavení' : 'Další nastavení';
+    paint();
     fit();
+  };
+
+  /** Posuvník ve stránce ladí se světlým nebo tmavým editorem. */
+  const paint = () => {
+    const dark = pane.classList.contains('kui-scheme--dark') || (!pane.classList.contains('kui-scheme--light') && matchMedia('(prefers-color-scheme: dark)').matches);
+    frame.contentDocument?.documentElement?.classList.toggle('ed-dark', dark);
   };
 
   const showForm = (value: boolean) => { form = value; layout(); };
@@ -243,14 +264,15 @@ function install() {
 
   const report = () => {
     const changed = dirty();
-    find('h2').textContent = entry?.label ?? '';
+    find('h2').textContent = (entry?.label ?? '').replace(' (CZ)', ' česky').replace(' (EN)', ' anglicky');
+    pane.toggleAttribute('data-changed', changed.length > 0);
     status.classList.toggle('is-error', problem);
     status.textContent = saving
       ? 'Ukládám…'
       : message || (changed.length
         ? `Neuloženo: ${changed.map(([, section]) => section.label).join(', ')}`
         : wide.matches
-          ? 'Klikněte na text a pište. Po uložení se změna objeví na webu.'
+          ? 'Klikněte na text a pište. Fotky projektů chyťte a přesuňte.'
           : 'Takhle bude stránka vypadat. Upravíte ji ve formuláři.');
     saveButton.disabled = saving || !changed.length;
     discardButton.hidden = saving || !changed.length;
@@ -378,10 +400,14 @@ function install() {
     if (!bar) return;
     bar.hidden = editing?.dataset.kind !== 'rich';
     if (bar.hidden) return;
-    const box = editing!.getBoundingClientRect();
+    // Drží se označeného textu, bez označení celého odstavce.
+    const chosen = selection();
+    const marked = chosen.rangeCount && !chosen.isCollapsed && editing!.contains(chosen.anchorNode) ? chosen.getRangeAt(0).getBoundingClientRect() : null;
+    const box = marked?.width ? marked : editing!.getBoundingClientRect();
+    const left = marked?.width ? box.left + box.width / 2 - bar.offsetWidth / 2 : box.left - 6;
     const view = frame.contentWindow!;
     const width = page().documentElement.clientWidth;
-    bar.style.left = `${Math.max(8, Math.min(box.left, width - bar.offsetWidth - 8)) + view.scrollX}px`;
+    bar.style.left = `${Math.max(8, Math.min(left, width - bar.offsetWidth - 8)) + view.scrollX}px`;
     // Nad textem, a když tam není místo, pod ním.
     const above = box.top - bar.offsetHeight - 12;
     bar.style.top = `${(above > 8 ? above : box.bottom + 12) + view.scrollY}px`;
@@ -399,15 +425,25 @@ function install() {
     return link && editing?.contains(link) && link !== editing ? link : null;
   };
 
+  /** Označený text zůstane vidět, i když se zrovna píše adresa odkazu. */
+  const mark = (text: Range | null) => {
+    const view = frame.contentWindow as any;
+    if (!view?.Highlight) return;
+    if (text) view.CSS.highlights.set('ed-text', new view.Highlight(text));
+    else view.CSS.highlights.delete('ed-text');
+  };
+
   const linkForm = (show: boolean) => {
     const box = bar!.querySelector('form')!;
     const input = box.querySelector('input')!;
     box.hidden = !show;
     bar!.querySelector<HTMLElement>('.ed-cmds')!.hidden = show;
+    if (!show) mark(null);
     if (show) {
       const link = currentLink();
       if (link) selection().selectAllChildren(link);
       range = selection().rangeCount ? selection().getRangeAt(0).cloneRange() : null;
+      mark(range);
       input.value = link?.getAttribute('href') ?? '';
       input.removeAttribute('aria-invalid');
       box.querySelector<HTMLElement>('[data-unlink]')!.hidden = !link;
@@ -456,8 +492,10 @@ function install() {
     bar.hidden = true;
     bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', 'Úprava textu');
-    bar.innerHTML = `<div class="ed-cmds" style="display:contents"><button type="button" data-cmd="bold">Tučně</button><button type="button" data-cmd="italic">Kurzíva</button><button type="button" data-cmd="link">Odkaz</button><button type="button" data-cmd="insertUnorderedList">Odrážky</button><button type="button" data-cmd="insertOrderedList">Číslování</button></div>
-      <form hidden><input type="text" inputmode="url" aria-label="Adresa odkazu" placeholder="Adresa, třeba www.firma.cz"><button type="submit">Vložit</button><button type="button" data-unlink>Zrušit odkaz</button><button type="button" data-back>Zpět</button></form>`;
+    const key = (cmd: string, name: Parameters<typeof icon>[0], label: string) =>
+      `<button type="button" data-cmd="${cmd}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
+    bar.innerHTML = `<div class="ed-cmds">${key('bold', 'bold', 'Tučně (Ctrl+B)')}${key('italic', 'italic', 'Kurzíva (Ctrl+I)')}${key('link', 'link', 'Odkaz (Ctrl+K)')}<i></i>${key('insertUnorderedList', 'bullets', 'Odrážky')}${key('insertOrderedList', 'numbers', 'Číslování')}</div>
+      <form hidden><input type="text" inputmode="url" aria-label="Adresa odkazu" placeholder="Adresa, třeba www.firma.cz"><button type="submit">Vložit</button><button type="button" data-unlink title="Zrušit odkaz" aria-label="Zrušit odkaz">${icon('unlink')}</button><button type="button" data-back title="Zavřít" aria-label="Zavřít">${icon('close')}</button></form>`;
     // Kliknutí na lištu nesmí zrušit označený text.
     bar.addEventListener('mousedown', (event) => { if ((event.target as Element).tagName !== 'INPUT') event.preventDefault(); });
     bar.addEventListener('click', (event) => {
@@ -518,6 +556,7 @@ function install() {
     const index = Number(i);
     change(name, (data) => {
       remember(name);
+      if (action === 'home') { Object.assign(data.items[index], { offsetX: 0, offsetY: 0 }); return; }
       if (action === 'no-photo') { put(data, key, undefined); return; }
       const items: unknown[] = (data[key] ??= []);
       if (action === 'add') {
@@ -525,12 +564,22 @@ function install() {
         const first = { facts: 'value', plans: 'name' }[key] ?? { Work: 'title', References: 'quote', Faq: 'question' }[section];
         focusNext = `${list}.${items.length - 1}.${first}`;
       } else if (action === 'remove') items.splice(index, 1);
-      else {
-        const to = index + (action === 'back' ? -1 : 1);
-        if (to < 0 || to >= items.length) return;
-        [items[index], items[to]] = [items[to], items[index]];
-      }
     });
+  };
+
+  // Tažení ve stránce: fotky volně, položky seznamu mezi sebou.
+  let drag: ReturnType<typeof attachDrag> | null = null;
+  const dragTools = {
+    place: (index: number, value: object) => {
+      const name = `${lang()}Work`;
+      change(name, (data) => { remember(name); Object.assign(data.items[index], value); });
+    },
+    move: (list: string, from: number, to: number) => {
+      commit();
+      const [section, key] = list.split(':');
+      const name = lang() + section;
+      change(name, (data) => { remember(name); data[key].splice(to, 0, ...data[key].splice(from, 1)); });
+    },
   };
 
   undoButton.addEventListener('click', () => {
@@ -563,6 +612,8 @@ function install() {
     doc.execCommand('defaultParagraphSeparator', false, 'p');
     doc.execCommand('styleWithCSS', false, 'false');
     buildBar();
+    drag = attachDrag(doc, dragTools);
+    paint();
 
     doc.addEventListener('click', (event) => {
       const target = event.target as Element;
@@ -596,6 +647,7 @@ function install() {
       if (event.relatedTarget === editing) return;
       commit();
       editing = null;
+      mark(null);
       const box = bar?.querySelector('form');
       if (box && !box.hidden) { box.hidden = true; bar!.querySelector<HTMLElement>('.ed-cmds')!.hidden = false; }
       placeBar();
@@ -789,6 +841,8 @@ function install() {
       if (!response.ok) throw new Error(`Stránka: ${response.status}`);
       const next = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (!entry || entry.name.slice(0, 2) !== current.name.slice(0, 2) || !ready) return;
+      // Pod rukou se stránka nepřekresluje, počká se na puštění.
+      if (drag?.busy()) { schedule(300); return; }
       next.querySelectorAll('img').forEach((img) => {
         const url = images.get(decodeURI(img.getAttribute('src') ?? ''));
         if (url) img.setAttribute('src', url);

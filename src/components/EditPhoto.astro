@@ -1,10 +1,12 @@
 ---
 // Tlačítka na fotce. Ukazují se jen v editoru.
-const { path, custom } = Astro.props;
+import { icon } from '../editor/icons';
+const { path, custom, i, moved } = Astro.props;
 ---
 {Astro.locals.edit && (
   <div class="ed-photo">
-    <button type="button" data-do="photo" data-path={path}>Vyměnit fotku</button>
-    {custom && <button type="button" data-do="no-photo" data-path={path}>Odebrat</button>}
+    <button type="button" data-do="photo" data-path={path}><Fragment set:html={icon('photo')} />Vyměnit fotku</button>
+    {moved && <button type="button" data-do="home" data-path={path} data-i={i}><Fragment set:html={icon('home')} />Vrátit na místo</button>}
+    {custom && <button type="button" data-do="no-photo" data-path={path} aria-label="Odebrat fotku" title="Odebrat fotku" set:html={icon('trash')} />}
   </div>
 )}

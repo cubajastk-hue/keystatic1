@@ -483,7 +483,13 @@ a {
 
 /* Laptops and up: pixel offsets apply too */
 @media (min-width: 1000px) {
-  .work__item { left: var(--x, 0px); top: var(--y, 0px); }
+  /* A photo can reach the page margin but never leaves the page, whatever the screen width. */
+  .work {
+    --bleed: calc(max(var(--pad), (100vw - var(--max)) / 2) - 24px);
+  }
+  .work__item { top: var(--y, 0px); left: clamp(var(--from), var(--x, 0px), var(--to)); --free: calc(100% - min(100%, var(--w, 520px))); --from: calc(var(--bleed) * -1); --to: calc(var(--free) + var(--bleed)); }
+  [data-align="center"] > .work__item { --from: calc(var(--free) / -2 - var(--bleed)); --to: calc(var(--free) / 2 + var(--bleed)); }
+  [data-align="right"] > .work__item { --from: calc(var(--free) * -1 - var(--bleed)); --to: var(--bleed); }
 }
 
 /* Moving the photos (tablets and up) */
