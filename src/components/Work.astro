@@ -1,4 +1,9 @@
 ---
+import EditTools from './EditTools.astro';
+import EditAdd from './EditAdd.astro';
+import EditPhoto from './EditPhoto.astro';
+import { marks } from '../lib/edit';
+
 interface Item {
   title: string;
   description?: string;
@@ -12,6 +17,7 @@ interface Item {
 }
 
 const { work, ui } = Astro.props;
+const edit = marks(Astro.locals);
 
 const limit = (value: number | null | undefined, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -23,7 +29,7 @@ const samples = [
   { src: '/images/samples/work-3-1200.webp', width: 1200, height: 800 },
 ];
 
-const rows = (work.items as Item[]).map((item, i) => ({
+const rows = ((work.items ?? []) as Item[]).map((item, i) => ({
   ...item,
   sample: samples[i % samples.length],
   sampleAlt: ui.work.alts[i % samples.length],
@@ -34,32 +40,35 @@ const rows = (work.items as Item[]).map((item, i) => ({
 <section id="work" class="section section--light section--work" aria-labelledby="work-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="work-title" class="section-title">{work.title}</h2>
-      {work.introHtml && <div class="section-intro rich" set:html={work.introHtml}></div>}
-      <p class="work-hint"><span>{ui.work.hint}</span> <button type="button" data-work-reset hidden>{ui.work.reset}</button></p>
+      <h2 id="work-title" class="section-title" {...edit.text('Work:title', 'Nadpis sekce')}>{work.title}</h2>
+      {(edit.on || work.introHtml) && <div class="section-intro rich" {...edit.rich('Work:intro', 'Text pod nadpisem (nepovinný)')} set:html={work.introHtml}></div>}
+      {!edit.on && <p class="work-hint"><span>{ui.work.hint}</span> <button type="button" data-work-reset hidden>{ui.work.reset}</button></p>}
     </div>
     <div class="work">
-      {rows.map((item) => (
+      {rows.map((item, i) => (
         <div class="work__row" data-align={item.align}>
           <figure class="work__item" style={item.style}>
-            <div class="work__media" data-drag>
+            <div class="work__media" data-drag={edit.on ? undefined : ''}>
               {item.image
                 ? <img class="work__img" src={item.image} alt={item.imageAlt ?? ''} loading="lazy" decoding="async" />
                 : <img class="work__img" {...item.sample} alt={item.sampleAlt} loading="lazy" decoding="async" />}
-              <button type="button" class="work__grip" aria-label={`${ui.work.move}: ${item.title}`} aria-description={ui.work.keys}>
+              {!edit.on && <button type="button" class="work__grip" aria-label={`${ui.work.move}: ${item.title}`} aria-description={ui.work.keys}>
                 <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></svg>
-              </button>
-              <output class="work__pos" data-x={ui.work.x} data-y={ui.work.y}></output>
+              </button>}
+              {!edit.on && <output class="work__pos" data-x={ui.work.x} data-y={ui.work.y}></output>}
+              <EditPhoto path={`Work:items.${i}.image`} custom={Boolean(item.image)} />
             </div>
             <figcaption class="work__caption">
-              <strong class="work__title">{item.title}</strong>
-              {item.descriptionHtml && <div class="work__text rich" set:html={item.descriptionHtml}></div>}
+              <strong class="work__title" {...edit.text(`Work:items.${i}.title`, 'Název projektu')}>{item.title}</strong>
+              {(edit.on || item.descriptionHtml) && <div class="work__text rich" {...edit.rich(`Work:items.${i}.description`, 'Popis projektu')} set:html={item.descriptionHtml}></div>}
               {item.url && <a href={item.url} rel="noopener">{ui.visit}</a>}
             </figcaption>
+            <EditTools list="Work:items" i={i} count={rows.length} name={item.title || 'projekt'} />
           </figure>
         </div>
       ))}
     </div>
+    <EditAdd list="Work:items" label="Přidat projekt" />
   </div>
 </section>
 
@@ -68,7 +77,8 @@ const rows = (work.items as Item[]).map((item, i) => ({
   // Platí jen pro tohoto návštěvníka, nic se neukládá.
   const section = document.querySelector<HTMLElement>('#work');
   const wide = matchMedia('(min-width: 700px)');
-  if (section) {
+  // V editoru se na fotku kliká kvůli výměně, takže se tam neposouvá.
+  if (section && !new URLSearchParams(location.search).has('nahled')) {
     const reset = section.querySelector<HTMLButtonElement>('[data-work-reset]')!;
     const undo: (() => void)[] = [];
     let top = 1;

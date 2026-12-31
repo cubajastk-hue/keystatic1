@@ -1,15 +1,18 @@
 ---
+import { marks } from '../lib/edit';
+
 const { contact } = Astro.props;
+const edit = marks(Astro.locals);
 const phoneHref = contact.phone ? `tel:${String(contact.phone).replace(/[^\d+]/g, '')}` : '';
 ---
 <section id="contact" class="section section--black section--contact" aria-labelledby="contact-title">
   <div class="wrap contact">
-    <h2 id="contact-title" class="contact__title">{contact.title}</h2>
+    <h2 id="contact-title" class="contact__title" {...edit.text('Contact:title', 'Velký nadpis')}>{contact.title}</h2>
     <div class="contact__body">
-      <div class="contact__text rich" set:html={contact.textHtml}></div>
-      <p class="contact__line"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
-      {contact.phone && <p class="contact__line"><a href={phoneHref}>{contact.phone}</a></p>}
-      <a class="btn" href={`mailto:${contact.email}`}>{contact.buttonLabel}</a>
+      <div class="contact__text rich" {...edit.rich('Contact:text', 'Text pod nadpisem')} set:html={contact.textHtml}></div>
+      <p class="contact__line"><a href={`mailto:${contact.email}`} {...edit.text('Contact:email', 'E-mail')}>{contact.email}</a></p>
+      {(edit.on || contact.phone) && <p class="contact__line"><a href={phoneHref} {...edit.text('Contact:phone', 'Telefon (nepovinný)')}>{contact.phone}</a></p>}
+      <a class="btn" href={`mailto:${contact.email}`} {...edit.text('Contact:buttonLabel', 'Text tlačítka')}>{contact.buttonLabel}</a>
     </div>
   </div>
 </section>

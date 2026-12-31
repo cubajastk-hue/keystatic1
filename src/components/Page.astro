@@ -15,9 +15,11 @@ interface Props {
   lang: Lang;
 }
 const { site, lang } = Astro.props;
+// V editoru jsou vidět i prázdné sekce, aby do nich šlo něco přidat.
+const edit = Astro.locals.edit === true;
 const t = ui[lang];
 
-const has = (list: unknown[] | undefined) => Array.isArray(list) && list.length > 0;
+const has = (list: unknown[] | undefined) => edit || (Array.isArray(list) && list.length > 0);
 const showWork = has(site.work.items);
 const showReferences = has(site.references.items);
 const showPricing = has(site.pricing.plans);

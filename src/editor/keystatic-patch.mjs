@@ -44,28 +44,71 @@ const phrases = [
   ['`Vymazat`', '`Smazat`'],
 ];
 
-// Napojení živého náhledu (src/editor/preview.ts): formulář mu při každé změně předá
-// soubory, které by se právě teď uložily.
+// Napojení psaní do stránky (src/editor/preview.ts). Formulář mu při každé změně předá svůj obsah
+// jako soubory a dostane od něj zpátky soubory s tím, co člověk napsal do stránky.
 const formStart = 'function SingletonPageInner(props) {\n';
-const previewHook = `  useEffect(() => {
-    const entry = props.config.singletons[props.singleton];
-    globalThis.__nahled?.show({
-      name: props.singleton,
-      url: entry.previewUrl,
-      files: () => serializeEntryToFiles({
-        basePath: getSingletonPath(props.config, props.singleton),
-        format: getSingletonFormat(props.config, props.singleton),
-        schema: entry.schema,
-        slug: undefined,
-        state: props.state
-      })
-    });
-  }, [props.state, props.singleton, props.config]);
+const formHook = `  useEffect(() => {
+    if (!globalThis.__nahled) return;
+    try {
+      const entry = props.config.singletons[props.singleton];
+      const path = getSingletonPath(props.config, props.singleton);
+      const format = getSingletonFormat(props.config, props.singleton);
+      const snapshot = state => ({
+        files: new Map(serializeEntryToFiles({ basePath: path, format, schema: entry.schema, slug: undefined, state }).map(file => [file.path, file.contents])),
+        valid: clientSideValidateProp(schema, state, undefined)
+      });
+      globalThis.__nahled.show({
+        name: props.singleton,
+        label: entry.label,
+        url: entry.previewUrl,
+        path,
+        ...snapshot(props.state),
+        saved: props.initialState === null ? null : snapshot(props.initialState).files,
+        base: props.initialFiles,
+        tree: props.localTreeKey,
+        status: props.updateResult,
+        write: files => {
+          const state = parseEntry({ dirpath: path, format, schema: entry.schema, slug: undefined }, files).initialState;
+          setValueToPreviewProps(state, props.previewProps);
+          return snapshot(state);
+        },
+        save: () => props.onUpdate(),
+        reset: () => props.onReset(),
+        go: name => router.push(window.location.pathname.replace(/[^/]+$/, name)),
+        getDraft: name => getDraft(['singleton', name]).then(draft => draft?.files),
+        setDraft: (name, files, tree) => setDraft(['singleton', name], { beforeTreeKey: tree, files, savedAt: new Date(), version: 1 }),
+        delDraft: name => delDraft(['singleton', name])
+      });
+    } catch (error) {
+      console.warn('Psaní do stránky se nenapojilo.', error);
+    }
+  }, [props.state, props.initialState, props.localTreeKey, props.updateResult, props.singleton, props.config]);
   useEffect(() => () => globalThis.__nahled?.hide(), []);
 `;
 
+// Jedno uložení zapíše všechny rozepsané sekce najednou. Když některou mezitím upravil
+// někdo jiný, neuloží se nic, aby se jeho změny nepřepsaly.
+const saveHooks = [
+  ['      const additionPathToSha = new Map(', `      const othersMatch = tree => (globalThis.__nahled?.others(args.basePath) ?? []).every(other => getTreeKey(getDirectoriesForTreeKey(object(args.config.singletons[other.name].schema), getSingletonPath(args.config, other.name), undefined, getSingletonFormat(args.config, other.name)), tree) === other.tree);
+      const others = globalThis.__nahled?.others(args.basePath) ?? [];
+      if (others.length && !othersMatch(unscopedTree)) throw new Error('Některou z rozepsaných sekcí mezitím upravil někdo jiný. Obnovte stránku, otevřete tu sekci v nabídce vlevo a zkontrolujte ji.');
+      for (const other of others) for (const [path, contents] of other.files) additions.push({ path: pathPrefix + path, contents });
+      const additionPathToSha = new Map(`],
+  ['      for (const file of additions) {\n        filesToDelete.delete(file.path);', `      for (const other of others) for (const path of other.base) filesToDelete.add(pathPrefix + path);
+      for (const file of additions) {
+        filesToDelete.delete(file.path);`],
+  ['if (treeKey === expectedTreeKey) {', 'if (treeKey === expectedTreeKey && othersMatch(tree.tree)) {'],
+];
+
+// Při přechodu mezi sekcemi ve stránce by hláška o obnovených změnách vyskakovala pořád dokola.
+const draftMessage = 'if (draft && state === draft.state) {';
+
 const patch = (code) => {
-  code = code.replace(formStart, (start) => start + previewHook);
+  code = code.replace(formStart, (start) => start + formHook);
+  if (saveHooks.every(([from]) => code.split(from).length === 2)) {
+    for (const [from, to] of saveHooks) code = code.replace(from, () => to);
+  }
+  code = code.replace(draftMessage, 'if (draft && state === draft.state && !(globalThis.__nahled && localTreeKey === draft.treeKey)) {');
   for (const [en, cs] of Object.entries(exact)) {
     code = code.replaceAll(`children: "${en}"`, `children: "${cs}"`).replaceAll(`label: "${en}"`, `label: "${cs}"`);
   }
@@ -96,8 +139,9 @@ export const keystaticPatch = () => ({
   transform(code, id) {
     const file = id.split('?')[0];
     if (!files.test(file)) return;
-    if (file.endsWith('keystatic-core-ui.js') && !code.includes(formStart)) {
-      this.warn('Živý náhled se nenapojil: Keystatic změnil SingletonPageInner. Formulář a ukládání fungují dál.');
+    if (file.endsWith('keystatic-core-ui.js')) {
+      const missing = [formStart, ...saveHooks.map(([from]) => from)].filter((from) => code.split(from).length !== 2);
+      if (missing.length) this.warn(`Psaní do stránky se nenapojilo celé, Keystatic změnil: ${missing.join(' | ')}`);
     }
     return { code: patch(code), map: null };
   },

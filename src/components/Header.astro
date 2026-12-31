@@ -1,5 +1,6 @@
 ---
 import { languages, type Lang } from '../i18n/ui';
+import { marks } from '../lib/edit';
 
 interface Props {
   brand: string;
@@ -11,10 +12,11 @@ interface Props {
 }
 const { brand, links, lang, mainNav, menu, languageNav } = Astro.props;
 const home = languages.find((item) => item.code === lang)?.href ?? '/';
+const edit = marks(Astro.locals);
 ---
 <header class="site-header" data-header>
   <div class="wrap site-header__bar">
-    <a class="brand" href={home}>{brand}</a>
+    <a class="brand" href={home} {...edit.text('Settings:brand', 'Název firmy')}>{brand}</a>
     <div class="site-header__right">
       <nav aria-label={mainNav}>
         <button class="burger" type="button" aria-label={menu} aria-expanded="false" aria-controls="menu">

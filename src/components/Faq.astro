@@ -1,18 +1,33 @@
 ---
+import EditTools from './EditTools.astro';
+import EditAdd from './EditAdd.astro';
+import { marks } from '../lib/edit';
+
 const { faq } = Astro.props;
+const items: any[] = faq.items ?? [];
+const edit = marks(Astro.locals);
 ---
 <section id="faq" class="section section--brown" aria-labelledby="faq-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="faq-title" class="section-title">{faq.title}</h2>
+      <h2 id="faq-title" class="section-title" {...edit.text('Faq:title', 'Nadpis sekce')}>{faq.title}</h2>
     </div>
     <div class="faq">
-      {faq.items.map((item: { question: string; answer: string }) => (
+      {items.map((item, i) => edit.on ? (
+        <div class="ed-item">
+          <details open>
+            <summary><span {...edit.text(`Faq:items.${i}.question`, 'Otázka')}>{item.question}</span></summary>
+            <div class="faq__answer rich" {...edit.rich(`Faq:items.${i}.answer`, 'Odpověď')} set:html={item.answerHtml}></div>
+          </details>
+          <EditTools list="Faq:items" i={i} count={items.length} name={item.question || 'otázka'} />
+        </div>
+      ) : (
         <details>
           <summary>{item.question}</summary>
           <div class="faq__answer rich" set:html={item.answerHtml}></div>
         </details>
       ))}
     </div>
+    <EditAdd list="Faq:items" label="Přidat otázku" />
   </div>
 </section>

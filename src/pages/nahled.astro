@@ -1,5 +1,6 @@
 ---
-// Živý náhled pro editor: dostane neuložený obsah jedné sekce a vrátí celou stránku.
+// Stránka pro editor: dostane obsah sekcí i s neuloženými změnami a vrátí celou stránku.
+// Při edit: true k ní přidá značky a tlačítka pro psaní přímo do stránky (src/lib/edit.ts).
 // Nic neukládá. Přijímá jen JSON, takže ho nejde odeslat formulářem z cizího webu.
 export const prerender = false;
 
@@ -17,8 +18,9 @@ let site;
 let lang: 'cs' | 'en' = 'cs';
 try {
   const body = await request.json();
+  Astro.locals.edit = body.edit === true;
   lang = body.lang === 'en' ? 'en' : 'cs';
-  site = await loadSite(lang, readWithUnsaved(lang, String(body.section), body.files));
+  site = await loadSite(lang, readWithUnsaved(lang, body.sections));
 } catch {
   return new Response(null, { status: 400 });
 }

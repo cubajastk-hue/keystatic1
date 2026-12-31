@@ -1,21 +1,31 @@
 ---
+import EditTools from './EditTools.astro';
+import EditAdd from './EditAdd.astro';
+import { marks } from '../lib/edit';
+
 const { references, ui } = Astro.props;
+const items: any[] = references.items ?? [];
+const edit = marks(Astro.locals);
 ---
 <section id="references" class="section section--black" aria-labelledby="references-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="references-title" class="section-title">{references.title}</h2>
-      {references.note && <p class="section-intro">{references.note}</p>}
+      <h2 id="references-title" class="section-title" {...edit.text('References:title', 'Nadpis sekce')}>{references.title}</h2>
+      {(edit.on || references.note) && <p class="section-intro" {...edit.text('References:note', 'Poznámka pod nadpisem (nepovinná)')}>{references.note}</p>}
     </div>
     <div class="quotes">
-      {references.items.map((item: { quote: string; name: string; role?: string }) => (
+      {items.map((item, i) => (
         <blockquote class="quote">
-          <div class="quote__text rich" set:html={item.quoteHtml}></div>
+          <div class="quote__text rich" {...edit.rich(`References:items.${i}.quote`, 'Co klient řekl', { 'data-nobold': '' })} set:html={item.quoteHtml}></div>
           <footer>
-            <strong>{item.name}</strong>{item.role ? `, ${item.role}` : ''}
+            {edit.on
+              ? <Fragment><strong {...edit.text(`References:items.${i}.name`, 'Jméno')}>{item.name}</strong>, <span {...edit.text(`References:items.${i}.role`, 'Firma nebo role')}>{item.role}</span></Fragment>
+              : <Fragment><strong>{item.name}</strong>{item.role ? `, ${item.role}` : ''}</Fragment>}
           </footer>
+          <EditTools list="References:items" i={i} count={items.length} name={item.name || 'reference'} row />
         </blockquote>
       ))}
     </div>
+    <EditAdd list="References:items" label="Přidat referenci" />
   </div>
 </section>

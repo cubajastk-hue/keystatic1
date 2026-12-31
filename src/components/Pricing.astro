@@ -1,20 +1,28 @@
 ---
+import EditTools from './EditTools.astro';
+import EditAdd from './EditAdd.astro';
+import { marks } from '../lib/edit';
+
 const { pricing } = Astro.props;
+const plans: any[] = pricing.plans ?? [];
+const edit = marks(Astro.locals);
 ---
 <section id="pricing" class="section section--light" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="pricing-title" class="section-title">{pricing.title}</h2>
+      <h2 id="pricing-title" class="section-title" {...edit.text('Pricing:title', 'Nadpis sekce')}>{pricing.title}</h2>
     </div>
     <ul class="plans">
-      {pricing.plans.map((plan: { name: string; text?: string; price: string }) => (
+      {plans.map((plan, i) => (
         <li class="plan">
-          <h3 class="plan__name">{plan.name}</h3>
-          <div class="plan__text rich" set:html={plan.textHtml}></div>
-          <p class="plan__price">{plan.price}</p>
+          <h3 class="plan__name" {...edit.text(`Pricing:plans.${i}.name`, 'Název balíčku')}>{plan.name}</h3>
+          <div class="plan__text rich" {...edit.rich(`Pricing:plans.${i}.text`, 'Co obsahuje')} set:html={plan.textHtml}></div>
+          <p class="plan__price" {...edit.text(`Pricing:plans.${i}.price`, 'Cena')}>{plan.price}</p>
+          <EditTools list="Pricing:plans" i={i} count={plans.length} name={plan.name || 'balíček'} />
         </li>
       ))}
     </ul>
-    {pricing.noteHtml && <div class="pricing-note rich" set:html={pricing.noteHtml}></div>}
+    <EditAdd list="Pricing:plans" label="Přidat balíček" />
+    {(edit.on || pricing.noteHtml) && <div class="pricing-note rich" {...edit.rich('Pricing:note', 'Poznámka pod ceníkem (nepovinná)')} set:html={pricing.noteHtml}></div>}
   </div>
 </section>

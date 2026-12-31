@@ -1,5 +1,8 @@
 ---
 import HeroDemo from './HeroDemo.astro';
+import EditTools from './EditTools.astro';
+import EditAdd from './EditAdd.astro';
+import { marks } from '../lib/edit';
 
 const { hero, ui } = Astro.props;
 const lines: string[] = String(hero.headline ?? '')
@@ -7,32 +10,35 @@ const lines: string[] = String(hero.headline ?? '')
   .map((line: string) => line.trim())
   .filter(Boolean);
 const facts: { value: string; label: string }[] = hero.facts ?? [];
+const edit = marks(Astro.locals);
 ---
 <section class="section section--hero" aria-labelledby="hero-title">
   <div class="wrap hero">
     <div class="hero__text">
-      <h1 id="hero-title" class="hero__title">
+      {edit.on ? <h1 id="hero-title" class="hero__title" {...edit.lines('Hero:headline', 'Velký nadpis')}>{hero.headline}</h1> : <h1 id="hero-title" class="hero__title">
         {lines.map((line, i) => (
           <span class="hero__line"><span style={`--i:${i}`}>{line}</span></span>
         ))}
-      </h1>
-      <div class="hero__intro rich" set:html={hero.introHtml}></div>
-      <a class="btn" href="#contact">{hero.buttonLabel}</a>
+      </h1>}
+      <div class="hero__intro rich" {...edit.rich('Hero:intro', 'Text pod nadpisem')} set:html={hero.introHtml}></div>
+      <a class="btn" href="#contact" {...edit.text('Hero:buttonLabel', 'Text tlačítka')}>{hero.buttonLabel}</a>
     </div>
     <div class="hero__media">
       <HeroDemo ui={ui} image={hero.image} imageAlt={hero.imageAlt} />
     </div>
   </div>
-  {facts.length > 0 && (
+  {(edit.on || facts.length > 0) && (
     <div class="wrap">
       <ul class="facts">
-        {facts.map((fact) => (
+        {facts.map((fact, i) => (
           <li class="fact">
-            <strong>{fact.value}</strong>
-            <span>{fact.label}</span>
+            <strong {...edit.text(`Hero:facts.${i}.value`, 'Tučně, třeba „3 roky“')}>{fact.value}</strong>
+            <span {...edit.text(`Hero:facts.${i}.label`, 'Menším písmem')}>{fact.label}</span>
+            <EditTools list="Hero:facts" i={i} count={facts.length} name={fact.value || 'fakt'} row />
           </li>
         ))}
       </ul>
+      <EditAdd list="Hero:facts" label="Přidat fakt" />
     </div>
   )}
 </section>

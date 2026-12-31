@@ -1,0 +1,5 @@
+---
+// Tlačítko, které v editoru přidá položku na konec seznamu.
+const { list, label } = Astro.props;
+---
+{Astro.locals.edit && <button type="button" class="ed-add" data-do="add" data-list={list}>{label}</button>}

@@ -1,7 +1,9 @@
 ---
 // Živá ukázka v úvodu: návštěvník přepíše nadpis nebo cenu a hned vidí změnu.
 // Texty ukázky jsou v src/i18n/ui.ts. Nic se neukládá ani neodesílá.
+import EditPhoto from './EditPhoto.astro';
 const { ui, image, imageAlt } = Astro.props;
+const edit = Astro.locals.edit === true;
 const demo = ui.demo;
 const firms = demo.firms.map((firm: any, i: number) => ({
   ...firm,
@@ -12,7 +14,7 @@ const firms = demo.firms.map((firm: any, i: number) => ({
 const first = firms[0];
 ---
 <div class="demo" data-demo data-firm={first.id} data-autoprice={demo.autoPrice} role="group" aria-label={demo.label}>
-  <div class="demo__tabs" role="radiogroup" aria-label={demo.pick}>
+  <div class="demo__tabs" inert={edit || undefined} role="radiogroup" aria-label={demo.pick}>
     {firms.map((firm: any, i: number) => (
       <label class="demo__tab">
         <input
@@ -49,13 +51,14 @@ const first = firms[0];
       ))}
       <p class="demo__brand" data-out="brand">{first.brand}</p>
     </div>
-    <div class="demo__panel">
+    <EditPhoto path="Hero:image" custom={Boolean(image)} />
+    <div class="demo__panel" inert={edit || undefined}>
       <p class="demo__headline" data-out="headline">{first.headline}</p>
       <p class="demo__offer"><span data-out="item">{first.item}</span> <strong data-out="price">{first.price}</strong></p>
     </div>
   </div>
 
-  <div class="demo__form">
+  <div class="demo__form" inert={edit || undefined}>
     <label class="demo__field demo__field--wide">
       <span>{demo.headline}</span>
       <input type="text" data-in="headline" value={first.headline} maxlength="40" autocomplete="off" />
@@ -71,7 +74,7 @@ const first = firms[0];
   </svg>
   <noscript><style>.demo__form, .demo__tabs, .demo__hint { display: none !important; }</style></noscript>
 </div>
-<p class="demo__hint">{demo.hint}</p>
+<p class="demo__hint">{edit ? 'Ukázka pro návštěvníky. V editoru tu jde vyměnit fotka.' : demo.hint}</p>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-demo]');

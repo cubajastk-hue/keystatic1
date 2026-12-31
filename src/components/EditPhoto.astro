@@ -1,0 +1,10 @@
+---
+// Tlačítka na fotce. Ukazují se jen v editoru.
+const { path, custom } = Astro.props;
+---
+{Astro.locals.edit && (
+  <div class="ed-photo">
+    <button type="button" data-do="photo" data-path={path}>Vyměnit fotku</button>
+    {custom && <button type="button" data-do="no-photo" data-path={path}>Odebrat</button>}
+  </div>
+)}
