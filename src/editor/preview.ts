@@ -8,6 +8,7 @@
 
 import { attachDrag } from './drag';
 import { icon } from './icons';
+import { attachMenu, type Menu, type MenuItem } from './menu';
 import { pack, Photo, put, Rich, sameFiles, unpack, type Files } from './model';
 import { pageStyle } from './page-style';
 import { cleanLink, toMarkdoc } from './rich';
@@ -43,6 +44,7 @@ const css = `
 #nahled [role="status"] { margin: 0; font-size: 13px; line-height: 1.35; color: var(--ed-muted); }
 #nahled[data-changed] [role="status"] { color: var(--ed-warn); }
 #nahled [role="status"].is-error { color: var(--ed-bad); font-weight: 600; }
+#nahled .views { display: flex; gap: 8px; }
 #nahled .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 #nahled .actions button, #nahled-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 13px; font: inherit; font-size: 14px; font-weight: 550; white-space: nowrap; color: var(--ed-text); background: transparent; border: 0; border-radius: 9px; cursor: pointer; }
 #nahled .actions .square { width: 38px; padding: 0; }
@@ -73,17 +75,28 @@ const css = `
   html.nahled-form { --nahled: calc((100vw - 255px) * 0.56); }
   html.nahled-form #nahled header { grid-template-columns: minmax(0, 1fr) auto; }
   html.nahled-form #nahled .title { grid-column: 1 / -1; }
-  html.nahled-form #nahled .ed-switch { justify-self: start; }
+  html.nahled-form #nahled .views { justify-self: start; }
   html.nahled-page #singleton-form { visibility: hidden; }
   html.has-nahled body > astro-island > .kui-theme,
   html.has-nahled .kui-theme div:has(> div > [role="dialog"]) { width: calc(100% - var(--nahled)); }
   /* Ukládá se jedním tlačítkem, tím nad stránkou. */
   html.has-nahled button[type="submit"][form="singleton-form"] { display: none; }
+  /* Zahodit, zobrazit web i jazyk už jsou nad stránkou. */
+  html.has-nahled main header [role="toolbar"] { display: none; }
   html.nahled-page body > astro-island > .kui-theme { width: 100%; }
   html.has-nahled .kui-theme div:has(> [role="dialog"]) { max-width: calc(100% - 32px); }
 }
 @media (max-width: 1099px) { html { --nahled: 100vw; } }
 `;
+
+// Seznam v každé sekci a jak se jmenuje jedna jeho položka (koho? co?).
+const lists: Record<string, { list: string; item: string }> = {
+  Hero: { list: 'Hero:facts', item: 'údaj' },
+  Work: { list: 'Work:items', item: 'projekt' },
+  References: { list: 'References:items', item: 'referenci' },
+  Pricing: { list: 'Pricing:plans', item: 'balíček' },
+  Faq: { list: 'Faq:items', item: 'otázku' },
+};
 
 const NOTES = 'nahled-zmeny'; // které sekce mají neuložené změny, i po obnovení stránky
 
@@ -133,8 +146,13 @@ function install() {
   pane.innerHTML = `
     <header>
       <div class="title"><h2></h2><p role="status"></p></div>
-      <div class="ed-switch" role="group" aria-label="Velikost stránky">
-        <button type="button" data-size="desktop" title="Počítač" aria-label="Počítač">${icon('desktop')}</button><button type="button" data-size="mobile" title="Mobil" aria-label="Mobil">${icon('mobile')}</button>
+      <div class="views">
+        <div class="ed-switch" role="group" aria-label="Jazyk webu">
+          <button type="button" data-code="cs" title="Čeština" aria-label="Čeština">CZ</button><button type="button" data-code="en" title="Angličtina" aria-label="Angličtina">EN</button>
+        </div>
+        <div class="ed-switch" role="group" aria-label="Velikost stránky">
+          <button type="button" data-size="desktop" title="Počítač" aria-label="Počítač">${icon('desktop')}</button><button type="button" data-size="mobile" title="Mobil" aria-label="Mobil">${icon('mobile')}</button>
+        </div>
       </div>
       <div class="actions">
         <button type="button" data-undo class="square" title="Vrátit zpět" aria-label="Vrátit zpět" hidden>${icon('undo')}</button>
@@ -178,13 +196,14 @@ function install() {
   let saving = false;
   let version = 0; // kolikátá změna ze stránky už je ve formuláři
   let quietMove = ''; // sekce, na kterou se přešlo kliknutím ve stránce
+  let showNext = ''; // přesunutá položka, ke které má stránka dojet
   let focusNext = ''; // místo, kam má po překreslení skočit kurzor
   let undo: { name: string; files: Files } | null = null;
   let message = '';
   let problem = false;
 
   const sections = new Map<string, Section>();
-  const waiting = new Map<string, ((data: any) => void)[]>(); // změny pro sekci, která se teprve otevírá
+  const waiting = new Map<string, { edit: (data: any) => void; note: string }[]>(); // změny pro sekci, která se teprve otevírá
 
   // ---------- Velikost a zobrazení ----------
 
@@ -229,6 +248,13 @@ function install() {
     frame.contentDocument?.documentElement?.classList.toggle('ed-dark', dark);
   };
 
+  /** Otevře stejnou část webu v druhém jazyce. */
+  const speak = (code: string) => {
+    if (!entry || saving || code === lang()) return;
+    commit();
+    entry.go(code + entry.name.slice(2));
+  };
+
   const showForm = (value: boolean) => { form = value; layout(); };
 
   const toggle = (value: boolean) => {
@@ -243,6 +269,9 @@ function install() {
   find('[data-form]').addEventListener('click', () => showForm(!form));
   pane.querySelectorAll<HTMLElement>('[data-size]').forEach((button) =>
     button.addEventListener('click', () => { size = button.dataset.size as typeof size; fit(); jump(); })
+  );
+  pane.querySelectorAll<HTMLElement>('[data-code]').forEach((button) =>
+    button.addEventListener('click', () => speak(button.dataset.code!))
   );
   new ResizeObserver(fit).observe(stage);
   wide.addEventListener('change', () => {
@@ -262,17 +291,26 @@ function install() {
   const lang = () => entry!.name.slice(0, 2);
   const dirty = () => [...sections].filter(([, section]) => section.dirty);
 
+  /** Název sekce. Jazyk se připíše, jen když je to ten druhý, než je právě otevřený. */
+  const title = (name: string) => {
+    const label = sections.get(name)?.label ?? '';
+    return name.slice(0, 2) === lang() ? label : `${label} (${name.startsWith('cs') ? 'česky' : 'anglicky'})`;
+  };
+
   const report = () => {
     const changed = dirty();
-    find('h2').textContent = (entry?.label ?? '').replace(' (CZ)', ' česky').replace(' (EN)', ' anglicky');
+    find('h2').textContent = entry?.label ?? '';
+    pane.querySelectorAll<HTMLElement>('[data-code]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(entry?.name.startsWith(button.dataset.code!)))
+    );
     pane.toggleAttribute('data-changed', changed.length > 0);
     status.classList.toggle('is-error', problem);
     status.textContent = saving
       ? 'Ukládám…'
       : message || (changed.length
-        ? `Neuloženo: ${changed.map(([, section]) => section.label).join(', ')}`
+        ? `Neuloženo: ${changed.map(([name]) => title(name)).join(', ')}`
         : wide.matches
-          ? 'Klikněte na text a pište. Fotky projektů chyťte a přesuňte.'
+          ? 'Klikněte na text a pište. Pravým tlačítkem přidáte, přesunete nebo smažete.'
           : 'Takhle bude stránka vypadat. Upravíte ji ve formuláři.');
     saveButton.disabled = saving || !changed.length;
     discardButton.hidden = saving || !changed.length;
@@ -302,10 +340,10 @@ function install() {
   };
 
   /** Změní obsah sekce. Když není otevřená, nejdřív se otevře. */
-  const change = (name: string, edit: (data: any) => void) => {
+  const change = (name: string, edit: (data: any) => void, note = '') => {
     if (saving) return;
     if (entry?.name !== name || !alive) {
-      waiting.set(name, [...(waiting.get(name) ?? []), edit]);
+      waiting.set(name, [...(waiting.get(name) ?? []), { edit, note }]);
       visit(name);
       return;
     }
@@ -315,7 +353,7 @@ function install() {
     try {
       update(entry.write(pack(data, section.path)));
       version++;
-      say();
+      say(note);
     } catch (error) {
       console.warn(error);
       say('Změnu se nepodařilo zapsat. Zkuste ji v části Další nastavení.', true);
@@ -534,8 +572,7 @@ function install() {
     undo = section && entry?.name === name ? { name, files: section.files } : null;
   };
 
-  const act = (button: HTMLElement) => {
-    const { do: action, list = '', path = '', i = '0' } = button.dataset;
+  const act = ({ do: action, list = '', path = '', i }: { do?: string; list?: string; path?: string; i?: string }) => {
     const [section, key] = (list || path).split(':');
     const name = lang() + section;
     // Rozepsaný text se nejdřív zapíše a opustí, aby se dal po přesunu překreslit.
@@ -547,24 +584,25 @@ function install() {
         const file = picker.files?.[0];
         if (!file) return;
         const photo = await readPhoto(file);
-        change(name, (data) => { remember(name); put(data, key, photo); });
-        say('Fotka je vyměněná. Popis pro nevidomé upravíte v části Další nastavení.');
+        change(name, (data) => { remember(name); put(data, key, photo); }, 'Fotka je vyměněná. Popis pro nevidomé upravíte v části Další nastavení.');
       };
       picker.click();
       return;
     }
-    const index = Number(i);
+    const index = Number(i ?? 0);
     change(name, (data) => {
       remember(name);
       if (action === 'home') { Object.assign(data.items[index], { offsetX: 0, offsetY: 0 }); return; }
       if (action === 'no-photo') { put(data, key, undefined); return; }
       const items: unknown[] = (data[key] ??= []);
       if (action === 'add') {
-        items.push(fresh(list, lang()));
+        // Z nabídky u položky se přidá hned za ni, jinak na konec.
+        const at = i === undefined ? items.length : index + 1;
+        items.splice(at, 0, fresh(list, lang()));
         const first = { facts: 'value', plans: 'name' }[key] ?? { Work: 'title', References: 'quote', Faq: 'question' }[section];
-        focusNext = `${list}.${items.length - 1}.${first}`;
+        focusNext = `${list}.${at}.${first}`;
       } else if (action === 'remove') items.splice(index, 1);
-    });
+    }, action === 'remove' ? 'Smazáno. Zpět to vrátíte šipkou nahoře.' : '');
   };
 
   // Tažení ve stránce: fotky volně, položky seznamu mezi sebou.
@@ -580,6 +618,52 @@ function install() {
       const name = lang() + section;
       change(name, (data) => { remember(name); data[key].splice(to, 0, ...data[key].splice(from, 1)); });
     },
+  };
+
+  /** Začne psát do textu, kurzor bude na jeho konci. */
+  const write = (el: HTMLElement) => {
+    frame.focus();
+    el.focus({ preventScroll: true });
+    selection().selectAllChildren(el);
+    selection().collapseToEnd();
+  };
+
+  /** Co nabídne pravé tlačítko v místě, kam se kliklo. */
+  const describe = (target: Element): Menu | null => {
+    const text = editable(target);
+    const area = target.closest('[data-section]');
+    const section = text?.dataset.edit!.split(':')[0] ?? area?.getAttribute('data-section');
+    if (!section || saving) return null;
+    const found = lists[section];
+    const tools = target.closest('.fact, .plan, .quote, .ed-item, .work__item')?.querySelector<HTMLElement>(':scope > .ed-tools');
+    const block = tools?.parentElement ?? target.closest('.demo') ?? text ?? area!;
+    const more = tools?.querySelector<HTMLElement>('[data-menu]');
+    const photo = tools || block.matches('.demo') ? block.querySelector<HTMLElement>('.ed-photo') : null;
+    const first = text ?? (target.closest('.demo, .work__media') ? null : block.querySelector<HTMLElement>('[data-edit]'));
+
+    const edits: MenuItem[] = [];
+    if (first) edits.push({ label: 'Upravit text', icon: 'pencil', run: () => write(first) });
+    if (photo) {
+      const { path, i, custom, moved } = photo.dataset;
+      edits.push({ label: 'Vyměnit fotku', icon: 'photo', run: () => act({ do: 'photo', path }) });
+      if (moved !== undefined) edits.push({ label: 'Vrátit fotku na místo', icon: 'home', run: () => act({ do: 'home', path, i }) });
+      if (custom !== undefined) edits.push({ label: 'Odebrat fotku', icon: 'close', run: () => act({ do: 'no-photo', path }) });
+    }
+    const order: MenuItem[] = [];
+    const danger: MenuItem[] = [];
+    if (found && !block.matches('.demo')) {
+      order.push({ label: `Přidat ${found.item}`, icon: 'plus', run: () => act({ do: 'add', list: found.list, i: more?.dataset.i }) });
+      if (more) {
+        const i = Number(more.dataset.i);
+        const row = more.hasAttribute('data-row');
+        const move = (to: number) => { dragTools.move(found.list, i, to); showNext = `[data-menu][data-list="${found.list}"][data-i="${to}"]`; };
+        if (i > 0) order.push({ label: row ? 'Posunout doleva' : 'Posunout výš', icon: row ? 'left' : 'up', run: () => move(i - 1) });
+        if (i < Number(more.dataset.count) - 1) order.push({ label: row ? 'Posunout doprava' : 'Posunout níž', icon: row ? 'right' : 'down', run: () => move(i + 1) });
+        danger.push({ label: `Smazat ${found.item}`, icon: 'trash', danger: true, run: () => act({ do: 'remove', list: found.list, i: String(i) }) });
+      }
+    }
+    const settings: MenuItem = { label: 'Další nastavení', icon: 'settings', run: () => { visit(lang() + section); showForm(true); } };
+    return { block, groups: [edits, order, [settings], danger] };
   };
 
   undoButton.addEventListener('click', () => {
@@ -613,19 +697,19 @@ function install() {
     doc.execCommand('styleWithCSS', false, 'false');
     buildBar();
     drag = attachDrag(doc, dragTools);
+    attachMenu(doc, describe, (target) => Boolean(editing?.contains(target)) || Boolean(bar?.contains(target)));
     paint();
 
     doc.addEventListener('click', (event) => {
       const target = event.target as Element;
       const button = target.closest?.<HTMLElement>('[data-do]');
-      if (button) { event.preventDefault(); act(button); return; }
+      if (button) { event.preventDefault(); act(button.dataset); return; }
       const link = target.closest?.('a');
       // Přepínač jazyka otevře stejnou sekci v druhém jazyce.
       const code = link?.closest('.lang') && link.getAttribute('hreflang');
       if (code && entry && wide.matches) {
         event.preventDefault();
-        commit();
-        if (code !== lang() && !saving) entry.go(code + entry.name.slice(2));
+        speak(code);
         return;
       }
       if (editable(target) || target.closest?.('summary')) event.preventDefault();
@@ -855,6 +939,8 @@ function install() {
       const inPage = document.activeElement === frame;
       if (first && !inPage) jump();
       else if (!inPage && !first && (form || !wide.matches)) reveal(changed);
+      const shown = showNext && page().querySelector(showNext)?.closest('.ed-tools')?.parentElement;
+      if (shown) { showNext = ''; shown.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       const target = focusNext && page().querySelector<HTMLElement>(`[data-edit="${CSS.escape(focusNext)}"]`);
       if (target) {
         focusNext = '';
@@ -901,7 +987,7 @@ function install() {
     if (!changed.length) return;
     const wrong = changed.find(([, section]) => !section.valid);
     if (wrong) {
-      say(`V sekci ${wrong[1].label} chybí povinný údaj nebo je v ní chyba. Opravte ji prosím ve formuláři.`, true);
+      say(`V části ${title(wrong[0])} chybí povinný údaj nebo je v ní chyba. Opravte ji prosím ve formuláři.`, true);
       showForm(true);
       if (wrong[0] !== entry.name) entry.go(wrong[0]);
       // Formulář sám označí pole, která je potřeba doplnit.
@@ -988,6 +1074,7 @@ function install() {
       const moved = before?.name !== next.name;
       const mounted = moved || !alive;
       if (moved && alive) stash();
+      if (moved && !problem) message = '';
       entry = next;
       alive = true;
 
@@ -1025,7 +1112,7 @@ function install() {
 
       const queue = waiting.get(next.name);
       waiting.delete(next.name);
-      queue?.forEach((edit) => change(next.name, edit));
+      queue?.forEach(({ edit, note }) => change(next.name, edit, note));
 
       if (!recalled) {
         recalled = true;

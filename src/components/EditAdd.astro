@@ -1,6 +1,6 @@
 ---
-// Tlačítko, které v editoru přidá položku na konec seznamu.
+// Prázdný seznam nemá na co kliknout pravým tlačítkem, proto má v editoru tohle místo.
 import { icon } from '../editor/icons';
-const { list, label } = Astro.props;
+const { list, label, count } = Astro.props;
 ---
-{Astro.locals.edit && <button type="button" class="ed-add" data-do="add" data-list={list}><Fragment set:html={icon('plus')} />{label}</button>}
+{Astro.locals.edit && count === 0 && <button type="button" class="ed-add" data-do="add" data-list={list}><Fragment set:html={icon('plus')} />{label}</button>}

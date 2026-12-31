@@ -1,12 +1,10 @@
 ---
-// Tlačítka na fotce. Ukazují se jen v editoru.
+// Tlačítko na fotce. Ukazuje se jen v editoru, vrácení a odebrání fotky je v nabídce na pravé tlačítko.
 import { icon } from '../editor/icons';
 const { path, custom, i, moved } = Astro.props;
 ---
 {Astro.locals.edit && (
-  <div class="ed-photo">
+  <div class="ed-photo" data-path={path} data-i={i} data-custom={custom ? '' : undefined} data-moved={moved ? '' : undefined}>
     <button type="button" data-do="photo" data-path={path}><Fragment set:html={icon('photo')} />Vyměnit fotku</button>
-    {moved && <button type="button" data-do="home" data-path={path} data-i={i}><Fragment set:html={icon('home')} />Vrátit na místo</button>}
-    {custom && <button type="button" data-do="no-photo" data-path={path} aria-label="Odebrat fotku" title="Odebrat fotku" set:html={icon('trash')} />}
   </div>
 )}

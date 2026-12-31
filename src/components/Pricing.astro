@@ -7,7 +7,7 @@ const { pricing } = Astro.props;
 const plans: any[] = pricing.plans ?? [];
 const edit = marks(Astro.locals);
 ---
-<section id="pricing" class="section section--light" aria-labelledby="pricing-title">
+<section id="pricing" class="section section--light" aria-labelledby="pricing-title" {...edit.section('Pricing')}>
   <div class="wrap">
     <div class="section-head">
       <h2 id="pricing-title" class="section-title" {...edit.text('Pricing:title', 'Nadpis sekce')}>{pricing.title}</h2>
@@ -22,7 +22,7 @@ const edit = marks(Astro.locals);
         </li>
       ))}
     </ul>
-    <EditAdd list="Pricing:plans" label="Přidat balíček" />
+    <EditAdd list="Pricing:plans" label="Přidat balíček" count={plans.length} />
     {(edit.on || pricing.noteHtml) && <div class="pricing-note rich" {...edit.rich('Pricing:note', 'Poznámka pod ceníkem (nepovinná)')} set:html={pricing.noteHtml}></div>}
   </div>
 </section>

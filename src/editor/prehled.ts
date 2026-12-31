@@ -7,7 +7,7 @@ type Props = { items: (Item | { title: string; children: Item[] })[]; go: (href:
 
 const parts: Record<string, { text: string; anchor?: string }> = {
   Hero: { text: 'Velký nadpis, text a živá ukázka' },
-  Work: { text: 'Projekty s fotkami', anchor: 'work' },
+  Work: { text: 'Fotky a popisy vaší práce', anchor: 'work' },
   References: { text: 'Co o vás říkají klienti', anchor: 'references' },
   Pricing: { text: 'Balíčky a ceny', anchor: 'pricing' },
   Faq: { text: 'Otázky a odpovědi', anchor: 'faq' },
@@ -63,7 +63,7 @@ export function Prehled({ items, go }: Props) {
   const sections = all.flatMap((item) => {
     const name = item.href.split('/').pop() ?? '';
     const part = parts[name.slice(2)];
-    return name.startsWith(lang.code) && part ? [{ ...item, name, id: name.slice(2), ...part, label: item.label.replace(/ \(..\)$/, '') }] : [];
+    return name.startsWith(lang.code) && part ? [{ ...item, name, id: name.slice(2), ...part }] : [];
   });
   const current = sections.find((item) => item.id === active) ?? sections[0];
 

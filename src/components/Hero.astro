@@ -12,7 +12,7 @@ const lines: string[] = String(hero.headline ?? '')
 const facts: { value: string; label: string }[] = hero.facts ?? [];
 const edit = marks(Astro.locals);
 ---
-<section class="section section--hero" aria-labelledby="hero-title">
+<section class="section section--hero" aria-labelledby="hero-title" {...edit.section('Hero')}>
   <div class="wrap hero">
     <div class="hero__text">
       {edit.on ? <h1 id="hero-title" class="hero__title" {...edit.lines('Hero:headline', 'Velký nadpis')}>{hero.headline}</h1> : <h1 id="hero-title" class="hero__title">
@@ -34,11 +34,11 @@ const edit = marks(Astro.locals);
           <li class="fact">
             <strong {...edit.text(`Hero:facts.${i}.value`, 'Tučně, třeba „3 roky“')}>{fact.value}</strong>
             <span {...edit.text(`Hero:facts.${i}.label`, 'Menším písmem')}>{fact.label}</span>
-            <EditTools list="Hero:facts" i={i} count={facts.length} name={fact.value || 'fakt'} row />
+            <EditTools list="Hero:facts" i={i} count={facts.length} name={fact.value || 'údaj'} row />
           </li>
         ))}
       </ul>
-      <EditAdd list="Hero:facts" label="Přidat fakt" />
+      <EditAdd list="Hero:facts" label="Přidat údaj" count={facts.length} />
     </div>
   )}
 </section>

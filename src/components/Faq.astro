@@ -7,7 +7,7 @@ const { faq } = Astro.props;
 const items: any[] = faq.items ?? [];
 const edit = marks(Astro.locals);
 ---
-<section id="faq" class="section section--brown" aria-labelledby="faq-title">
+<section id="faq" class="section section--brown" aria-labelledby="faq-title" {...edit.section('Faq')}>
   <div class="wrap">
     <div class="section-head">
       <h2 id="faq-title" class="section-title" {...edit.text('Faq:title', 'Nadpis sekce')}>{faq.title}</h2>
@@ -28,6 +28,6 @@ const edit = marks(Astro.locals);
         </details>
       ))}
     </div>
-    <EditAdd list="Faq:items" label="Přidat otázku" />
+    <EditAdd list="Faq:items" label="Přidat otázku" count={items.length} />
   </div>
 </section>

@@ -14,6 +14,6 @@ import { icon } from '../editor/icons';
 {Astro.locals.edit && (
   <div class="ed-tools" role="group" aria-label={name}>
     {count > 1 && <button type="button" data-grip data-list={list} data-i={i} data-name={name} data-row={row ? '' : undefined} aria-label={`Změnit pořadí: ${name}. Táhněte, nebo použijte šipky.`} title="Chyťte a přetáhněte" set:html={icon('grip')} />}
-    <button type="button" data-do="remove" data-list={list} data-i={i} aria-label={`Smazat: ${name}`} title="Smazat" set:html={icon('trash')} />
+    <button type="button" data-menu data-list={list} data-i={i} data-count={count} data-row={row ? '' : undefined} aria-haspopup="menu" aria-expanded="false" aria-label={`Možnosti: ${name}`} title="Přidat, přesunout, smazat" set:html={icon('more')} />
   </div>
 )}

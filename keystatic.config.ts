@@ -1,7 +1,9 @@
 import { config, fields, singleton } from '@keystatic/core';
-import { BrandMark, group, guide } from './src/editor/ui';
+import { BrandMark, group, language } from './src/editor/ui';
 
 type Code = 'en' | 'cs';
+
+const languages = { cs: 'Čeština', en: 'Angličtina' };
 
 // Lišta u textů má jen to, co se na webu hodí: tučné, kurzíva, odkaz a seznamy.
 const rich = (label: string, description?: string) =>
@@ -38,8 +40,8 @@ const photoAlt = () =>
     description: 'Jedna krátká věta pro nevidomé a pro Google. Třeba „Bochníky chleba v polici“.',
   });
 
-const settingsSchema = (home: string) => ({
-  help: guide('Název firmy a to, jak web vypadá ve výsledcích Googlu.', home),
+const settingsSchema = (code: Code) => ({
+  language: language(languages[code]),
   brand: fields.text({
     label: 'Název firmy',
     description: 'Zobrazuje se vlevo nahoře a dole v patičce.',
@@ -61,8 +63,8 @@ const settingsSchema = (home: string) => ({
   ),
 });
 
-const heroSchema = (code: Code, home: string) => ({
-  help: guide('První věc, kterou návštěvník uvidí: nadpis, krátký text, tlačítko a ukázka s fotkou.', home),
+const heroSchema = (code: Code) => ({
+  language: language(languages[code]),
   headline: fields.text({
     label: 'Velký nadpis',
     multiline: true,
@@ -74,7 +76,7 @@ const heroSchema = (code: Code, home: string) => ({
   photoGroup: group('Fotka', 'Nahradí fotku první firmy v živé ukázce. Bez ní se ukazuje vzorová fotka.'),
   image: photo(code, 'hero', 'Fotka v ukázce', 'Na šířku, poměr stran 3 : 2, ideálně 1200 × 800 px.'),
   imageAlt: photoAlt(),
-  factsGroup: group('Fakta pod úvodem', 'Pruh s krátkými údaji. Nejlépe vypadají tři.'),
+  factsGroup: group('Údaje pod úvodem', 'Krátká čísla nebo fakta. Nejlépe vypadají tři.'),
   facts: fields.array(
     fields.object(
       {
@@ -84,16 +86,16 @@ const heroSchema = (code: Code, home: string) => ({
       { layout: [5, 7] }
     ),
     {
-      label: 'Seznam faktů',
-      itemLabel: (props) => [props.fields.value.value, props.fields.label.value].filter(Boolean).join(' – ') || 'Nový fakt',
+      label: 'Seznam údajů',
+      itemLabel: (props) => [props.fields.value.value, props.fields.label.value].filter(Boolean).join(' – ') || 'Nový údaj',
     }
   ),
 });
 
 const alignNames = { left: 'vlevo', center: 'uprostřed', right: 'vpravo' };
 
-const workSchema = (code: Code, home: string) => ({
-  help: guide('Projekty s fotkou a popisem. Kliknutím na projekt ho upravíte, tažením změníte pořadí.', `${home}#work`),
+const workSchema = (code: Code) => ({
+  language: language(languages[code]),
   title: sectionTitle(),
   intro: rich('Text pod nadpisem', 'Nepovinné. Jedna až dvě věty.'),
   items: fields.array(
@@ -148,8 +150,8 @@ const workSchema = (code: Code, home: string) => ({
   ),
 });
 
-const referencesSchema = (home: string) => ({
-  help: guide('Co o vás říkají klienti. Zveřejňujte jen skutečné citáty, se kterými klient souhlasil.', `${home}#references`),
+const referencesSchema = (code: Code) => ({
+  language: language(languages[code]),
   title: sectionTitle(),
   note: fields.text({
     label: 'Poznámka pod nadpisem',
@@ -166,14 +168,14 @@ const referencesSchema = (home: string) => ({
     ),
     {
       label: 'Reference',
-      description: 'Nejlépe vypadají tři.',
+      description: 'Nejlépe vypadají tři. Zveřejňujte jen skutečné citáty, se kterými klient souhlasil.',
       itemLabel: (props) => [props.fields.name.value, props.fields.role.value].filter(Boolean).join(', ') || 'Nová reference',
     }
   ),
 });
 
-const pricingSchema = (home: string) => ({
-  help: guide('Balíčky a ceny. Kliknutím na balíček ho upravíte, tažením změníte pořadí.', `${home}#pricing`),
+const pricingSchema = (code: Code) => ({
+  language: language(languages[code]),
   title: sectionTitle(),
   plans: fields.array(
     fields.object(
@@ -192,8 +194,8 @@ const pricingSchema = (home: string) => ({
   note: rich('Poznámka pod ceníkem', 'Nepovinné. Třeba na čem závisí konečná cena.'),
 });
 
-const faqSchema = (home: string) => ({
-  help: guide('Otázky, na které se zákazníci ptají nejčastěji. Na webu se odpověď rozbalí kliknutím.', `${home}#faq`),
+const faqSchema = (code: Code) => ({
+  language: language(languages[code]),
   title: sectionTitle(),
   items: fields.array(
     fields.object({
@@ -204,8 +206,8 @@ const faqSchema = (home: string) => ({
   ),
 });
 
-const contactSchema = (home: string) => ({
-  help: guide('E-mail a telefon, na které se vám zákazníci ozvou. Údaje uvidí každý návštěvník.', `${home}#contact`),
+const contactSchema = (code: Code) => ({
+  language: language(languages[code]),
   title: fields.text({ label: 'Velký nadpis', validation: required }),
   text: rich('Text pod nadpisem'),
   contactGroup: group('Kontaktní údaje'),
@@ -217,22 +219,23 @@ const contactSchema = (home: string) => ({
   buttonLabel: fields.text({ label: 'Text tlačítka', description: 'Tlačítko otevře nový e-mail.', validation: required }),
 });
 
+// Názvy jsou bez jazyka, ten ukazuje nadpis skupiny v menu a přepínač CZ / EN.
 // Jedna stránka v administraci = jedna sekce webu. Soubory: src/content/<jazyk>/<sekce>.json
-const sections = (code: Code, tag: string, home: string) => {
+const sections = (code: Code, home: string) => {
   const section = (name: string, file: string, anchor = '') => ({
-    label: `${name} (${tag})`,
+    label: name,
     path: `src/content/${code}/${file}`,
     format: { data: 'json' as const },
     previewUrl: `${home}${anchor}`,
   });
   return {
-    [`${code}Hero`]: singleton({ ...section('Úvod', 'hero'), schema: heroSchema(code, home) }),
-    [`${code}Work`]: singleton({ ...section('Vybrané práce', 'work', '#work'), schema: workSchema(code, home) }),
-    [`${code}References`]: singleton({ ...section('Reference', 'references', '#references'), schema: referencesSchema(home) }),
-    [`${code}Pricing`]: singleton({ ...section('Ceník', 'pricing', '#pricing'), schema: pricingSchema(home) }),
-    [`${code}Faq`]: singleton({ ...section('Časté dotazy', 'faq', '#faq'), schema: faqSchema(home) }),
-    [`${code}Contact`]: singleton({ ...section('Kontakt', 'contact', '#contact'), schema: contactSchema(home) }),
-    [`${code}Settings`]: singleton({ ...section('Název firmy a Google', 'settings'), schema: settingsSchema(home) }),
+    [`${code}Hero`]: singleton({ ...section('Úvod', 'hero'), schema: heroSchema(code) }),
+    [`${code}Work`]: singleton({ ...section('Projekty', 'work', '#work'), schema: workSchema(code) }),
+    [`${code}References`]: singleton({ ...section('Reference', 'references', '#references'), schema: referencesSchema(code) }),
+    [`${code}Pricing`]: singleton({ ...section('Ceník', 'pricing', '#pricing'), schema: pricingSchema(code) }),
+    [`${code}Faq`]: singleton({ ...section('Časté dotazy', 'faq', '#faq'), schema: faqSchema(code) }),
+    [`${code}Contact`]: singleton({ ...section('Kontakt', 'contact', '#contact'), schema: contactSchema(code) }),
+    [`${code}Settings`]: singleton({ ...section('Název firmy a Google', 'settings'), schema: settingsSchema(code) }),
   };
 };
 
@@ -246,12 +249,12 @@ export default config({
   ui: {
     brand: { name: 'Umber Studio', mark: BrandMark },
     navigation: {
-      'Český web': order('cs'),
-      'Anglický web': order('en'),
+      [languages.cs]: order('cs'),
+      [languages.en]: order('en'),
     },
   },
   singletons: {
-    ...sections('cs', 'CZ', '/cs/'),
-    ...sections('en', 'EN', '/'),
+    ...sections('cs', '/cs/'),
+    ...sections('en', '/'),
   },
 });

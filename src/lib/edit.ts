@@ -19,5 +19,7 @@ export function marks(locals: App.Locals) {
           ...extra,
         }
       : {};
-  return { on, text: place('text'), lines: place('lines'), rich: place('rich') };
+  /** Sekce, kterou jde vybrat pravým tlačítkem. */
+  const section = (name: string) => (on ? { 'data-section': name } : {});
+  return { on, section, text: place('text'), lines: place('lines'), rich: place('rich') };
 }

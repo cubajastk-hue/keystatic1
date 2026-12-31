@@ -7,7 +7,7 @@ const { references, ui } = Astro.props;
 const items: any[] = references.items ?? [];
 const edit = marks(Astro.locals);
 ---
-<section id="references" class="section section--black" aria-labelledby="references-title">
+<section id="references" class="section section--black" aria-labelledby="references-title" {...edit.section('References')}>
   <div class="wrap">
     <div class="section-head">
       <h2 id="references-title" class="section-title" {...edit.text('References:title', 'Nadpis sekce')}>{references.title}</h2>
@@ -26,6 +26,6 @@ const edit = marks(Astro.locals);
         </blockquote>
       ))}
     </div>
-    <EditAdd list="References:items" label="Přidat referenci" />
+    <EditAdd list="References:items" label="Přidat referenci" count={items.length} />
   </div>
 </section>

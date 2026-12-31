@@ -24,12 +24,9 @@ html.kui-theme.kui-scheme--dark, html .kui-theme.kui-scheme--dark {
 .kui-theme ::-webkit-scrollbar, .pr::-webkit-scrollbar { width: 12px; height: 12px; }
 .kui-theme ::-webkit-scrollbar-track { background: transparent; }
 .kui-theme ::-webkit-scrollbar-thumb { background: var(--kui-color-scale-slate6); border: 3px solid transparent; background-clip: padding-box; border-radius: 8px; }
-.ed-guide, .ed-group { font-family: var(--kui-typography-font-family-base); color: var(--ed-text); }
-.ed-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 20px; background: var(--ed-soft); border: 1px solid var(--ed-line); border-radius: 8px; }
-.ed-guide p { flex: 1 1 18rem; margin: 0; font-size: 15px; line-height: 1.5; }
-.ed-guide small { display: block; margin-top: 4px; font-size: 13px; color: var(--ed-muted); }
-.ed-guide a { display: inline-flex; align-items: center; min-height: 40px; font-size: 15px; font-weight: 600; color: var(--ed-link); text-underline-offset: 3px; }
-.ed-guide a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ed-language, .ed-group { font-family: var(--kui-typography-font-family-base); color: var(--ed-text); }
+.ed-language { margin: 0; font-size: 15px; font-weight: 600; }
+@media (min-width: 1100px) { .kui-theme div:has(> div > .ed-language), .ed-language { display: none; } }
 .ed-group { padding-top: 20px; border-top: 1px solid var(--ed-line); }
 .ed-group h3 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 700; }
 .ed-group p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--ed-muted); }
@@ -57,14 +54,8 @@ const display = (render: () => ReactNode): BasicFormField<null> => ({
   reader: { parse: () => null },
 });
 
-/** Rámeček nahoře ve formuláři: co se tu upravuje a odkaz na místo na webu. */
-export const guide = (text: string, href: string) =>
-  display(() =>
-    h('div', { className: 'ed-guide' },
-      h('p', null, text, h('small', null, 'Změny potvrďte tlačítkem Uložit. Na webu se objeví zhruba do dvou minut.')),
-      h('a', { href, target: '_blank', rel: 'noopener' }, 'Zobrazit na webu')
-    )
-  );
+/** Jazyk formuláře. Na počítači ho ukazuje přepínač nad stránkou, tady je jen pro mobil. */
+export const language = (name: string) => display(() => h('p', { className: 'ed-language' }, name));
 
 /** Mezititulek, který rozdělí delší formulář na části. */
 export const group = (title: string, text?: string) =>

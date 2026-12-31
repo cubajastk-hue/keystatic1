@@ -37,7 +37,7 @@ const rows = ((work.items ?? []) as Item[]).map((item, i) => ({
   style: `--w:${limit(item.width, 160, 1200, 520)}px;--x:${limit(item.offsetX, -1200, 1200, 0)}px;--y:${limit(item.offsetY, -600, 600, 0)}px`,
 }));
 ---
-<section id="work" class="section section--light section--work" aria-labelledby="work-title">
+<section id="work" class="section section--light section--work" aria-labelledby="work-title" {...edit.section('Work')}>
   <div class="wrap">
     <div class="section-head">
       <h2 id="work-title" class="section-title" {...edit.text('Work:title', 'Nadpis sekce')}>{work.title}</h2>
@@ -69,7 +69,7 @@ const rows = ((work.items ?? []) as Item[]).map((item, i) => ({
         </div>
       ))}
     </div>
-    <EditAdd list="Work:items" label="Přidat projekt" />
+    <EditAdd list="Work:items" label="Přidat projekt" count={rows.length} />
   </div>
 </section>
 

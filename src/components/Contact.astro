@@ -5,7 +5,7 @@ const { contact } = Astro.props;
 const edit = marks(Astro.locals);
 const phoneHref = contact.phone ? `tel:${String(contact.phone).replace(/[^\d+]/g, '')}` : '';
 ---
-<section id="contact" class="section section--black section--contact" aria-labelledby="contact-title">
+<section id="contact" class="section section--black section--contact" aria-labelledby="contact-title" {...edit.section('Contact')}>
   <div class="wrap contact">
     <h2 id="contact-title" class="contact__title" {...edit.text('Contact:title', 'Velký nadpis')}>{contact.title}</h2>
     <div class="contact__body">
